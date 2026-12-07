@@ -1,0 +1,576 @@
+[2026-12-05 06:36:50 UTC][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 06:36:50 UTC][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 06:36:50 UTC][INFO] Active months: 2023-01, 2023-03, 2023-05, 2023-07, 2023-09, 2023-11 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 06:36:50 UTC][INFO] Package versions: bspmgp=0.4.0 | GpGp=1.0.0 | LatticeKrig=9.4.1 | sf=1.1.4 | data.table=1.18.6.1
+[2026-12-05 06:36:51 UTC][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:36:51 UTC][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 06:36:51 UTC][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 06:36:51 UTC][INFO] Loaded installed bspmgp v0.4.0
+[2026-12-05 06:36:51 UTC][INFO] Wrote session info to prep_meta/ghcn_round2_session_info.txt
+[2026-12-05 06:36:51 UTC][INFO] Downloading GHCN-Daily stations metadata from: https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt
+[2026-12-05 06:36:53 UTC][INFO] Saved GHCN-Daily stations metadata (10.91 MB)
+[2026-12-05 06:36:54 UTC][INFO] Loaded 75952 CONUS GHCN stations with valid metadata & elevation.
+[2026-12-05 06:36:54 UTC][INFO] Downloading NOAA GHCN-Daily 2023 observations from: https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz
+[2026-12-05 06:37:04 UTC][INFO] Saved NOAA GHCN-Daily 2023 observations (169.16 MB)
+[2026-12-05 06:37:04 UTC][INFO] Streaming & aggregating GHCN-Daily 2023 PRCP with data.table...
+[2026-12-05 06:37:38 UTC][INFO] Cached 206008 valid CONUS station-month records (>= 28 days) to data/ghcn_prism/ghcn_2023_conus_monthly_prcp.rds
+[2026-12-05 06:37:38 UTC][INFO] Loading official USGS WBD HUC-2 polygons via sf from: data/ghcn_prism/wbd_huc2/wbd_huc2_conus.geojson
+[2026-12-05 06:37:38 UTC][INFO] Verified official USGS WBD HUC-2 polygons: 18/18 CONUS regions loaded.
+[2026-12-05 06:37:39 UTC][INFO] Exported 25 km official WBD HUC-2 quadrature grid (14449 equal-area cells across 18/18 basins) to data/ghcn_prism/wbd_huc2_quadrature_25km.csv
+[2026-12-05 06:37:39 UTC][INFO] Exported official WBD HUC-2 simplified boundaries (3628 vertices, 34 rings) to prep_meta/wbd_huc2_conus_boundaries.csv
+[2026-12-05 06:37:40 UTC][INFO] Official USGS WBD HUC-2 assignment: 23060 exact st_within + 1 coastal-edge nearest-polygon snap (total=23061).
+[2026-12-05 06:37:40 UTC][INFO] Unique CONUS stations: 23061 | Official USGS WBD HUC-2 regions populated: 18/18
+[2026-12-05 06:37:40 UTC][INFO] Downloading PRISM 30-yr normal (01) from: https://data.prism.oregonstate.edu/normals/us/4km/ppt/monthly/prism_ppt_us_25m_202001_avg_30y.zip
+[2026-12-05 06:38:42 UTC][INFO] Downloading PRISM 30-yr normal (03) from: https://data.prism.oregonstate.edu/normals/us/4km/ppt/monthly/prism_ppt_us_25m_202003_avg_30y.zip
+[2026-12-05 06:39:11 UTC][INFO] Downloading PRISM 30-yr normal (05) from: https://data.prism.oregonstate.edu/normals/us/4km/ppt/monthly/prism_ppt_us_25m_202005_avg_30y.zip
+[2026-12-05 06:39:41 UTC][INFO] Downloading PRISM 30-yr normal (07) from: https://data.prism.oregonstate.edu/normals/us/4km/ppt/monthly/prism_ppt_us_25m_202007_avg_30y.zip
+[2026-12-05 06:40:09 UTC][INFO] Downloading PRISM 30-yr normal (09) from: https://data.prism.oregonstate.edu/normals/us/4km/ppt/monthly/prism_ppt_us_25m_202009_avg_30y.zip
+[2026-12-05 06:40:38 UTC][INFO] Downloading PRISM 30-yr normal (11) from: https://data.prism.oregonstate.edu/normals/us/4km/ppt/monthly/prism_ppt_us_25m_202011_avg_30y.zip
+[2026-12-05 06:41:08 UTC][INFO] Wrote prepared station-month dataset: data/ghcn_prism/ghcn_2023_station_months_prepared.csv (104585 rows)
+[2026-12-05 06:41:08 UTC][INFO] Verified 12 local input file SHA-256 hash(es) match results/ghcn_round2_data_manifest.txt.
+[2026-12-05 06:41:08 UTC][INFO] --prep-only complete. Exiting cleanly.
+[2026-12-05 13:09:14 GMT][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 13:09:14 GMT][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 13:09:14 GMT][INFO] Active months: 2023-01, 2023-03, 2023-05, 2023-07, 2023-09, 2023-11 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 13:09:14 GMT][INFO] Package versions: bspmgp=NOT_INSTALLED | GpGp=NOT_INSTALLED | LatticeKrig=NOT_INSTALLED | sf=1.0.15 | data.table=1.14.10
+[2026-12-05 13:09:23 GMT][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 13:09:23 GMT][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 13:09:23 GMT][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 13:09:23 GMT][INFO] Package 'bspmgp' not installed; sourcing modules from bspmgp/R
+[2026-12-05 13:09:24 GMT][INFO] Wrote session info to merged_results/ghcn_round2_session_info.txt
+[2026-12-05 13:09:24 GMT][INFO] === Merging 6 monthly result directories into merged_results ===
+[2026-12-05 13:09:24 GMT][INFO] Loaded part from downloaded_artifacts/sec5-part-2023-01 (metric rows=75)
+[2026-12-05 13:09:25 GMT][INFO] Loaded part from downloaded_artifacts/sec5-part-2023-03 (metric rows=75)
+[2026-12-05 13:09:25 GMT][INFO] Loaded part from downloaded_artifacts/sec5-part-2023-05 (metric rows=75)
+[2026-12-05 13:09:25 GMT][INFO] Loaded part from downloaded_artifacts/sec5-part-2023-07 (metric rows=75)
+[2026-12-05 13:09:26 GMT][INFO] Loaded part from downloaded_artifacts/sec5-part-2023-09 (metric rows=75)
+[2026-12-05 13:09:26 GMT][INFO] Loaded part from downloaded_artifacts/sec5-part-2023-11 (metric rows=75)
+[2026-12-05 13:09:41 GMT][INFO] ALL OUTPUTS WRITTEN SUCCESSFULLY to merged_results (metrics_by_split=450 rows, huc2=180 rows, pit_rel=420 rows)
+
+--- PART LOG: sec5-part-2023-01 ---
+[2026-12-05 06:47:41 UTC][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 06:47:41 UTC][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 06:47:41 UTC][INFO] Active months: 2023-01 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 06:47:41 UTC][INFO] Package versions: bspmgp=0.4.0 | GpGp=1.0.0 | LatticeKrig=9.4.1 | sf=NOT_INSTALLED | data.table=1.18.6.1
+[2026-12-05 06:47:41 UTC][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:41 UTC][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 06:47:41 UTC][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 06:47:41 UTC][INFO] Loaded installed bspmgp v0.4.0
+[2026-12-05 06:47:41 UTC][INFO] Wrote session info to part_2023-01/ghcn_round2_session_info.txt
+[2026-12-05 06:47:41 UTC][INFO] Loading pre-aggregated GHCN monthly CSV: prepared/data/ghcn_prism/ghcn_2023_station_months_prepared.csv
+[2026-12-05 06:47:42 UTC][INFO] Loaded pre-processed station-month CSV (16988 rows; official WBD HUC-2 regions=18/18)
+[2026-12-05 06:47:42 UTC][INFO] Loaded 25 km official WBD HUC-2 quadrature grid: 14449 cells across 18/18 basins.
+[2026-12-05 06:47:42 UTC][INFO] 
+=== Month 2023-01: n=16988 stations | S_conus=4606.1 km | Official WBD HUC-2 regions=18/18 | y_anom range=[-285.5, 622.3] mm ===
+[2026-12-05 06:47:56 UTC][INFO] Month 2023-01 | random_holdout fold 1 (seed=202601, n_train=13590, n_test=3398)
+[2026-12-05 06:55:22 UTC][INFO]   [LatticeKrig] tau.MLE=23.330 mm | lambda.MLE=0.004929 | lk_seed=203656
+[2026-12-05 06:55:24 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=20.89 CRPS=9.31 Cov95=0.954 W95=84.7 Wink=120.3 B99=0.0054 Time=18.3s
+[2026-12-05 06:55:25 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=20.60 CRPS=9.54 Cov95=0.936 W95=71.1 Wink=120.2 B99=0.0055 Time=10.1s
+[2026-12-05 06:55:27 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=21.17 CRPS=9.24 Cov95=0.944 W95=69.8 Wink=109.2 B99=0.0053 Time=10.9s
+[2026-12-05 06:55:29 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=21.26 CRPS=9.83 Cov95=0.954 W95=81.0 Wink=130.2 B99=0.0063 Time=121.0s
+[2026-12-05 06:55:30 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.45 CRPS=11.54 Cov95=0.950 W95=96.6 Wink=155.0 B99=0.0088 Time=285.4s
+[2026-12-05 06:55:30 UTC][INFO] Month 2023-01 | random_holdout fold 2 (seed=202602, n_train=13590, n_test=3398)
+[2026-12-05 07:02:33 UTC][INFO]   [LatticeKrig] tau.MLE=23.326 mm | lambda.MLE=0.004383 | lk_seed=203657
+[2026-12-05 07:02:35 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=20.32 CRPS=9.37 Cov95=0.955 W95=85.1 Wink=118.5 B99=0.0063 Time=17.9s
+[2026-12-05 07:02:36 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=20.67 CRPS=9.65 Cov95=0.939 W95=70.3 Wink=116.3 B99=0.0059 Time=10.0s
+[2026-12-05 07:02:38 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=21.02 CRPS=9.31 Cov95=0.938 W95=66.6 Wink=105.5 B99=0.0055 Time=10.2s
+[2026-12-05 07:02:39 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.17 CRPS=9.82 Cov95=0.956 W95=82.7 Wink=125.1 B99=0.0069 Time=95.3s
+[2026-12-05 07:02:41 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=23.80 CRPS=11.56 Cov95=0.957 W95=96.9 Wink=152.3 B99=0.0082 Time=289.4s
+[2026-12-05 07:02:41 UTC][INFO] Month 2023-01 | random_holdout fold 3 (seed=202603, n_train=13590, n_test=3398)
+[2026-12-05 07:09:55 UTC][INFO]   [LatticeKrig] tau.MLE=23.350 mm | lambda.MLE=0.004512 | lk_seed=203658
+[2026-12-05 07:09:57 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=20.42 CRPS=9.25 Cov95=0.962 W95=90.9 Wink=122.5 B99=0.0046 Time=17.8s
+[2026-12-05 07:09:58 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=21.35 CRPS=9.75 Cov95=0.951 W95=79.6 Wink=120.8 B99=0.0049 Time=10.2s
+[2026-12-05 07:10:00 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=21.76 CRPS=9.59 Cov95=0.956 W95=78.2 Wink=114.5 B99=0.0049 Time=10.3s
+[2026-12-05 07:10:01 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.75 CRPS=9.86 Cov95=0.953 W95=81.7 Wink=131.0 B99=0.0058 Time=99.7s
+[2026-12-05 07:10:03 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.04 CRPS=11.60 Cov95=0.955 W95=97.0 Wink=153.2 B99=0.0075 Time=296.2s
+[2026-12-05 07:10:03 UTC][INFO] Month 2023-01 | random_holdout fold 4 (seed=202604, n_train=13590, n_test=3398)
+[2026-12-05 07:16:52 UTC][INFO]   [LatticeKrig] tau.MLE=23.487 mm | lambda.MLE=0.00507 | lk_seed=203659
+[2026-12-05 07:16:53 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=20.51 CRPS=9.53 Cov95=0.955 W95=88.4 Wink=120.8 B99=0.0060 Time=17.7s
+[2026-12-05 07:16:55 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=20.43 CRPS=9.87 Cov95=0.945 W95=77.1 Wink=117.8 B99=0.0060 Time=10.5s
+[2026-12-05 07:16:56 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=20.55 CRPS=9.42 Cov95=0.942 W95=69.5 Wink=108.0 B99=0.0060 Time=10.3s
+[2026-12-05 07:16:58 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.69 CRPS=9.97 Cov95=0.951 W95=83.0 Wink=132.1 B99=0.0077 Time=82.3s
+[2026-12-05 07:16:59 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=23.88 CRPS=11.71 Cov95=0.951 W95=97.3 Wink=157.5 B99=0.0085 Time=287.9s
+[2026-12-05 07:16:59 UTC][INFO] Month 2023-01 | random_holdout fold 5 (seed=202605, n_train=13590, n_test=3398)
+[2026-12-05 07:24:18 UTC][INFO]   [LatticeKrig] tau.MLE=23.342 mm | lambda.MLE=0.004561 | lk_seed=203660
+[2026-12-05 07:24:19 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=20.41 CRPS=9.37 Cov95=0.961 W95=89.4 Wink=122.7 B99=0.0056 Time=17.6s
+[2026-12-05 07:24:21 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=20.98 CRPS=9.71 Cov95=0.952 W95=76.5 Wink=118.0 B99=0.0058 Time=10.4s
+[2026-12-05 07:24:22 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=21.60 CRPS=9.51 Cov95=0.948 W95=73.4 Wink=108.9 B99=0.0062 Time=10.6s
+[2026-12-05 07:24:24 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.66 CRPS=9.89 Cov95=0.953 W95=81.8 Wink=131.0 B99=0.0067 Time=104.5s
+[2026-12-05 07:24:25 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.01 CRPS=11.65 Cov95=0.949 W95=97.0 Wink=157.2 B99=0.0080 Time=295.0s
+[2026-12-05 07:24:25 UTC][INFO] Month 2023-01 | spatial_block_cv fold 1 (seed=203601, n_train=13590, n_test=3398, n_buf100=3165)
+[2026-12-05 07:32:31 UTC][INFO]   [LatticeKrig] tau.MLE=15.984 mm | lambda.MLE=0.01078 | lk_seed=204656
+[2026-12-05 07:32:32 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=124.45 CRPS=60.06 Cov95=0.750 W95=208.5 Wink=1014.1 B99=0.0114 Time=16.6s
+[2026-12-05 07:32:35 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=153.53 CRPS=91.81 Cov95=0.363 W95=64.6 Wink=3013.1 B99=0.0100 Time=11.4s
+[2026-12-05 07:32:38 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=126.61 CRPS=78.84 Cov95=0.293 W95=46.8 Wink=2680.1 B99=0.0101 Time=11.5s
+[2026-12-05 07:32:41 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=97.44 CRPS=54.94 Cov95=0.669 W95=147.8 Wink=1040.9 B99=0.0100 Time=108.0s
+[2026-12-05 07:32:44 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=101.83 CRPS=55.72 Cov95=0.991 W95=585.4 Wink=601.2 B99=0.0110 Time=338.0s
+[2026-12-05 07:32:45 UTC][INFO] Month 2023-01 | spatial_block_cv fold 2 (seed=203602, n_train=13591, n_test=3397, n_buf100=2337)
+[2026-12-05 07:39:39 UTC][INFO]   [LatticeKrig] tau.MLE=25.274 mm | lambda.MLE=0.003657 | lk_seed=204657
+[2026-12-05 07:39:40 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=23.44 CRPS=12.34 Cov95=0.995 W95=137.7 Wink=141.0 B99=0.0117 Time=17.1s
+[2026-12-05 07:39:43 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=17.90 CRPS=10.67 Cov95=0.990 W95=116.4 Wink=121.2 B99=0.0103 Time=11.1s
+[2026-12-05 07:39:46 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=18.18 CRPS=10.18 Cov95=0.992 W95=113.2 Wink=117.1 B99=0.0129 Time=11.3s
+[2026-12-05 07:39:48 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=23.85 CRPS=15.40 Cov95=0.998 W95=189.1 Wink=190.3 B99=0.0370 Time=99.3s
+[2026-12-05 07:39:51 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=44.86 CRPS=35.82 Cov95=1.000 W95=506.4 Wink=506.4 B99=0.1308 Time=274.8s
+[2026-12-05 07:39:52 UTC][INFO] Month 2023-01 | spatial_block_cv fold 3 (seed=203603, n_train=13590, n_test=3398, n_buf100=2325)
+[2026-12-05 07:46:45 UTC][INFO]   [LatticeKrig] tau.MLE=23.988 mm | lambda.MLE=0.004125 | lk_seed=204658
+[2026-12-05 07:46:46 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=35.03 CRPS=17.31 Cov95=0.926 W95=113.2 Wink=217.8 B99=0.0100 Time=18.6s
+[2026-12-05 07:46:49 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=35.71 CRPS=18.09 Cov95=0.847 W95=83.3 Wink=250.1 B99=0.0100 Time=10.6s
+[2026-12-05 07:46:51 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=37.35 CRPS=18.67 Cov95=0.814 W95=75.7 Wink=270.8 B99=0.0100 Time=11.5s
+[2026-12-05 07:46:54 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=36.12 CRPS=18.61 Cov95=0.965 W95=178.8 Wink=236.5 B99=0.0100 Time=92.0s
+[2026-12-05 07:46:56 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=32.73 CRPS=27.89 Cov95=0.998 W95=419.2 Wink=421.7 B99=0.0249 Time=280.0s
+[2026-12-05 07:46:57 UTC][INFO] Month 2023-01 | spatial_block_cv fold 4 (seed=203604, n_train=13591, n_test=3397, n_buf100=2417)
+[2026-12-05 07:53:46 UTC][INFO]   [LatticeKrig] tau.MLE=23.928 mm | lambda.MLE=0.003782 | lk_seed=204659
+[2026-12-05 07:53:48 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=34.84 CRPS=20.25 Cov95=0.852 W95=100.8 Wink=216.2 B99=0.0107 Time=18.9s
+[2026-12-05 07:53:50 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=37.28 CRPS=20.72 Cov95=0.828 W95=94.5 Wink=221.8 B99=0.0167 Time=11.1s
+[2026-12-05 07:53:53 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=44.40 CRPS=22.52 Cov95=0.825 W95=123.3 Wink=247.1 B99=0.0396 Time=11.4s
+[2026-12-05 07:53:55 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=34.35 CRPS=19.17 Cov95=0.977 W95=178.4 Wink=194.5 B99=0.0100 Time=85.5s
+[2026-12-05 07:53:58 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=46.26 CRPS=33.30 Cov95=0.997 W95=446.1 Wink=448.3 B99=0.0343 Time=282.1s
+[2026-12-05 07:53:59 UTC][INFO] Month 2023-01 | spatial_block_cv fold 5 (seed=203605, n_train=13590, n_test=3398, n_buf100=2797)
+[2026-12-05 08:01:40 UTC][INFO]   [LatticeKrig] tau.MLE=24.088 mm | lambda.MLE=0.006578 | lk_seed=204660
+[2026-12-05 08:01:42 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=48.23 CRPS=23.70 Cov95=0.977 W95=177.8 Wink=190.3 B99=0.0472 Time=18.0s
+[2026-12-05 08:01:45 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=184.53 CRPS=92.48 Cov95=0.700 W95=113.4 Wink=3117.1 B99=0.2258 Time=11.1s
+[2026-12-05 08:01:47 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=267.70 CRPS=124.86 Cov95=0.684 W95=104.0 Wink=4342.4 B99=0.2343 Time=11.0s
+[2026-12-05 08:01:50 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=42.46 CRPS=22.81 Cov95=0.976 W95=201.9 Wink=227.9 B99=0.0100 Time=85.8s
+[2026-12-05 08:01:53 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=45.35 CRPS=47.95 Cov95=0.998 W95=751.3 Wink=753.0 B99=0.0851 Time=335.6s
+[2026-12-05 08:01:55 UTC][INFO] Saved raw part RDS to part_2023-01/ghcn_round2_raw_part.rds
+[2026-12-05 08:01:58 UTC][INFO] ALL OUTPUTS WRITTEN SUCCESSFULLY to part_2023-01 (metrics_by_split=75 rows, huc2=180 rows, pit_rel=419 rows)
+
+--- PART LOG: sec5-part-2023-03 ---
+[2026-12-05 06:47:42 UTC][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 06:47:42 UTC][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 06:47:42 UTC][INFO] Active months: 2023-03 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 06:47:42 UTC][INFO] Package versions: bspmgp=0.4.0 | GpGp=1.0.0 | LatticeKrig=9.4.1 | sf=NOT_INSTALLED | data.table=1.18.6.1
+[2026-12-05 06:47:43 UTC][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:43 UTC][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 06:47:43 UTC][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 06:47:43 UTC][INFO] Loaded installed bspmgp v0.4.0
+[2026-12-05 06:47:43 UTC][INFO] Wrote session info to part_2023-03/ghcn_round2_session_info.txt
+[2026-12-05 06:47:43 UTC][INFO] Loading pre-aggregated GHCN monthly CSV: prepared/data/ghcn_prism/ghcn_2023_station_months_prepared.csv
+[2026-12-05 06:47:44 UTC][INFO] Loaded pre-processed station-month CSV (16929 rows; official WBD HUC-2 regions=18/18)
+[2026-12-05 06:47:44 UTC][INFO] Loaded 25 km official WBD HUC-2 quadrature grid: 14449 cells across 18/18 basins.
+[2026-12-05 06:47:44 UTC][INFO] 
+=== Month 2023-03: n=16929 stations | S_conus=4606.1 km | Official WBD HUC-2 regions=18/18 | y_anom range=[-166.1, 418.4] mm ===
+[2026-12-05 06:47:58 UTC][INFO] Month 2023-03 | random_holdout fold 1 (seed=202601, n_train=13543, n_test=3386)
+[2026-12-05 06:55:54 UTC][INFO]   [LatticeKrig] tau.MLE=20.776 mm | lambda.MLE=0.003538 | lk_seed=203656
+[2026-12-05 06:55:56 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=20.03 CRPS=9.16 Cov95=0.951 W95=77.1 Wink=117.1 B99=0.0057 Time=18.7s
+[2026-12-05 06:55:57 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=19.82 CRPS=9.36 Cov95=0.953 W95=75.4 Wink=113.3 B99=0.0048 Time=11.1s
+[2026-12-05 06:55:59 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=19.42 CRPS=8.93 Cov95=0.949 W95=71.0 Wink=100.4 B99=0.0046 Time=11.3s
+[2026-12-05 06:56:00 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=19.43 CRPS=9.40 Cov95=0.948 W95=74.8 Wink=120.2 B99=0.0044 Time=146.9s
+[2026-12-05 06:56:02 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=22.05 CRPS=10.85 Cov95=0.948 W95=86.2 Wink=139.9 B99=0.0070 Time=288.1s
+[2026-12-05 06:56:02 UTC][INFO] Month 2023-03 | random_holdout fold 2 (seed=202602, n_train=13543, n_test=3386)
+[2026-12-05 07:03:09 UTC][INFO]   [LatticeKrig] tau.MLE=21.054 mm | lambda.MLE=0.003967 | lk_seed=203657
+[2026-12-05 07:03:11 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=19.19 CRPS=9.13 Cov95=0.947 W95=76.7 Wink=113.5 B99=0.0056 Time=17.6s
+[2026-12-05 07:03:13 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=19.39 CRPS=9.32 Cov95=0.931 W95=66.9 Wink=111.2 B99=0.0055 Time=10.3s
+[2026-12-05 07:03:14 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=20.84 CRPS=9.29 Cov95=0.942 W95=70.9 Wink=104.9 B99=0.0055 Time=10.6s
+[2026-12-05 07:03:16 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=19.38 CRPS=9.50 Cov95=0.944 W95=74.7 Wink=121.1 B99=0.0053 Time=108.0s
+[2026-12-05 07:03:17 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=21.61 CRPS=10.93 Cov95=0.952 W95=87.5 Wink=133.4 B99=0.0071 Time=281.1s
+[2026-12-05 07:03:17 UTC][INFO] Month 2023-03 | random_holdout fold 3 (seed=202603, n_train=13543, n_test=3386)
+[2026-12-05 07:10:24 UTC][INFO]   [LatticeKrig] tau.MLE=20.845 mm | lambda.MLE=0.003742 | lk_seed=203658
+[2026-12-05 07:10:25 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=19.64 CRPS=9.07 Cov95=0.950 W95=77.9 Wink=114.3 B99=0.0057 Time=17.8s
+[2026-12-05 07:10:27 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=19.76 CRPS=9.31 Cov95=0.937 W95=70.0 Wink=112.5 B99=0.0047 Time=10.6s
+[2026-12-05 07:10:28 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=20.54 CRPS=8.98 Cov95=0.935 W95=66.0 Wink=104.0 B99=0.0040 Time=11.4s
+[2026-12-05 07:10:30 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=19.14 CRPS=9.29 Cov95=0.953 W95=74.5 Wink=117.9 B99=0.0045 Time=106.2s
+[2026-12-05 07:10:31 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=21.96 CRPS=10.94 Cov95=0.949 W95=86.7 Wink=137.3 B99=0.0059 Time=280.2s
+[2026-12-05 07:10:31 UTC][INFO] Month 2023-03 | random_holdout fold 4 (seed=202604, n_train=13543, n_test=3386)
+[2026-12-05 07:17:58 UTC][INFO]   [LatticeKrig] tau.MLE=21.024 mm | lambda.MLE=0.003923 | lk_seed=203659
+[2026-12-05 07:17:59 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=19.04 CRPS=9.01 Cov95=0.948 W95=75.2 Wink=110.9 B99=0.0045 Time=17.5s
+[2026-12-05 07:18:01 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=18.75 CRPS=9.09 Cov95=0.949 W95=71.3 Wink=102.3 B99=0.0043 Time=11.1s
+[2026-12-05 07:18:02 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=20.14 CRPS=9.01 Cov95=0.945 W95=70.4 Wink=99.2 B99=0.0046 Time=10.7s
+[2026-12-05 07:18:04 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=19.16 CRPS=9.43 Cov95=0.947 W95=75.5 Wink=120.1 B99=0.0044 Time=113.2s
+[2026-12-05 07:18:06 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=21.66 CRPS=10.99 Cov95=0.948 W95=87.3 Wink=138.4 B99=0.0062 Time=294.0s
+[2026-12-05 07:18:06 UTC][INFO] Month 2023-03 | random_holdout fold 5 (seed=202605, n_train=13543, n_test=3386)
+[2026-12-05 07:28:06 UTC][INFO]   [LatticeKrig] tau.MLE=20.974 mm | lambda.MLE=0.003764 | lk_seed=203660
+[2026-12-05 07:28:07 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=19.41 CRPS=9.20 Cov95=0.947 W95=78.0 Wink=114.2 B99=0.0074 Time=18.1s
+[2026-12-05 07:28:09 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=19.25 CRPS=9.25 Cov95=0.935 W95=67.9 Wink=111.7 B99=0.0063 Time=11.1s
+[2026-12-05 07:28:10 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=20.51 CRPS=9.12 Cov95=0.941 W95=68.9 Wink=106.2 B99=0.0061 Time=11.1s
+[2026-12-05 07:28:12 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=18.96 CRPS=9.49 Cov95=0.940 W95=75.5 Wink=120.7 B99=0.0059 Time=275.8s
+[2026-12-05 07:28:14 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=21.63 CRPS=11.01 Cov95=0.948 W95=87.3 Wink=138.0 B99=0.0083 Time=284.0s
+[2026-12-05 07:28:14 UTC][INFO] Month 2023-03 | spatial_block_cv fold 1 (seed=203601, n_train=13543, n_test=3386, n_buf100=3115)
+[2026-12-05 07:36:58 UTC][INFO]   [LatticeKrig] tau.MLE=15.747 mm | lambda.MLE=0.009002 | lk_seed=204656
+[2026-12-05 07:37:00 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=110.11 CRPS=60.65 Cov95=0.788 W95=276.8 Wink=569.3 B99=0.0272 Time=16.8s
+[2026-12-05 07:37:03 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=623.70 CRPS=401.25 Cov95=0.333 W95=99.5 Wink=14940.4 B99=0.4366 Time=10.6s
+[2026-12-05 07:37:06 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=69853.41 CRPS=28475.13 Cov95=0.221 W95=4674.2 Wink=1078594.9 B99=0.5713 Time=11.3s
+[2026-12-05 07:37:09 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=75.95 CRPS=39.85 Cov95=0.794 W95=159.7 Wink=627.9 B99=0.0100 Time=142.0s
+[2026-12-05 07:37:12 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=82.32 CRPS=50.53 Cov95=0.993 W95=614.1 Wink=627.1 B99=0.0123 Time=344.1s
+[2026-12-05 07:37:13 UTC][INFO] Month 2023-03 | spatial_block_cv fold 2 (seed=203602, n_train=13543, n_test=3386, n_buf100=2327)
+[2026-12-05 07:44:19 UTC][INFO]   [LatticeKrig] tau.MLE=22.470 mm | lambda.MLE=0.003254 | lk_seed=204657
+[2026-12-05 07:44:20 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=27.32 CRPS=15.29 Cov95=0.997 W95=189.3 Wink=190.8 B99=0.0121 Time=18.3s
+[2026-12-05 07:44:23 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=35.10 CRPS=18.56 Cov95=0.947 W95=134.9 Wink=208.2 B99=0.0118 Time=11.6s
+[2026-12-05 07:44:25 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=30.26 CRPS=15.63 Cov95=0.941 W95=107.6 Wink=173.8 B99=0.0083 Time=12.5s
+[2026-12-05 07:44:28 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=28.08 CRPS=16.29 Cov95=0.993 W95=170.3 Wink=174.8 B99=0.0180 Time=108.5s
+[2026-12-05 07:44:30 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=34.55 CRPS=31.57 Cov95=0.998 W95=459.9 Wink=462.7 B99=0.0588 Time=275.0s
+[2026-12-05 07:44:31 UTC][INFO] Month 2023-03 | spatial_block_cv fold 3 (seed=203603, n_train=13544, n_test=3385, n_buf100=2256)
+[2026-12-05 07:51:47 UTC][INFO]   [LatticeKrig] tau.MLE=21.466 mm | lambda.MLE=0.003515 | lk_seed=204658
+[2026-12-05 07:51:48 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=44.46 CRPS=24.33 Cov95=0.890 W95=127.4 Wink=217.1 B99=0.0116 Time=18.8s
+[2026-12-05 07:51:51 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=112.16 CRPS=64.56 Cov95=0.547 W95=94.9 Wink=1702.2 B99=0.1759 Time=11.3s
+[2026-12-05 07:51:54 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=234.02 CRPS=108.28 Cov95=0.544 W95=179.9 Wink=2657.5 B99=0.2438 Time=11.1s
+[2026-12-05 07:51:56 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=34.27 CRPS=18.02 Cov95=0.961 W95=158.8 Wink=195.1 B99=0.0098 Time=128.3s
+[2026-12-05 07:51:58 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=34.45 CRPS=27.33 Cov95=0.997 W95=390.7 Wink=395.0 B99=0.0224 Time=265.7s
+[2026-12-05 07:51:59 UTC][INFO] Month 2023-03 | spatial_block_cv fold 4 (seed=203604, n_train=13543, n_test=3386, n_buf100=2418)
+[2026-12-05 07:59:16 UTC][INFO]   [LatticeKrig] tau.MLE=21.134 mm | lambda.MLE=0.003481 | lk_seed=204659
+[2026-12-05 07:59:17 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=41.98 CRPS=24.81 Cov95=0.884 W95=138.4 Wink=222.2 B99=0.0103 Time=19.7s
+[2026-12-05 07:59:20 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=47.83 CRPS=27.22 Cov95=0.777 W95=111.4 Wink=299.6 B99=0.0139 Time=11.2s
+[2026-12-05 07:59:22 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=47.03 CRPS=26.84 Cov95=0.784 W95=109.6 Wink=269.7 B99=0.0143 Time=11.4s
+[2026-12-05 07:59:25 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=36.69 CRPS=20.02 Cov95=0.970 W95=160.3 Wink=182.2 B99=0.0095 Time=120.6s
+[2026-12-05 07:59:27 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=52.52 CRPS=33.09 Cov95=0.997 W95=406.1 Wink=408.2 B99=0.0275 Time=273.5s
+[2026-12-05 07:59:28 UTC][INFO] Month 2023-03 | spatial_block_cv fold 5 (seed=203605, n_train=13543, n_test=3386, n_buf100=2786)
+[2026-12-05 08:07:23 UTC][INFO]   [LatticeKrig] tau.MLE=21.145 mm | lambda.MLE=0.00562 | lk_seed=204660
+[2026-12-05 08:07:25 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=119.52 CRPS=50.14 Cov95=0.913 W95=248.9 Wink=344.6 B99=0.0135 Time=17.1s
+[2026-12-05 08:07:27 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=331.34 CRPS=178.96 Cov95=0.484 W95=98.4 Wink=6292.3 B99=0.1341 Time=10.7s
+[2026-12-05 08:07:30 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=221.64 CRPS=133.39 Cov95=0.429 W95=94.0 Wink=4514.2 B99=0.1461 Time=10.5s
+[2026-12-05 08:07:33 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=29.88 CRPS=17.95 Cov95=0.995 W95=195.7 Wink=199.9 B99=0.0293 Time=111.0s
+[2026-12-05 08:07:35 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=33.10 CRPS=44.20 Cov95=0.998 W95=714.4 Wink=715.2 B99=0.1208 Time=325.4s
+[2026-12-05 08:07:37 UTC][INFO] Saved raw part RDS to part_2023-03/ghcn_round2_raw_part.rds
+[2026-12-05 08:07:40 UTC][INFO] ALL OUTPUTS WRITTEN SUCCESSFULLY to part_2023-03 (metrics_by_split=75 rows, huc2=180 rows, pit_rel=420 rows)
+
+--- PART LOG: sec5-part-2023-05 ---
+[2026-12-05 06:47:52 UTC][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 06:47:52 UTC][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 06:47:52 UTC][INFO] Active months: 2023-05 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 06:47:52 UTC][INFO] Package versions: bspmgp=0.4.0 | GpGp=1.0.0 | LatticeKrig=9.4.1 | sf=NOT_INSTALLED | data.table=1.18.6.1
+[2026-12-05 06:47:53 UTC][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:53 UTC][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 06:47:53 UTC][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 06:47:53 UTC][INFO] Loaded installed bspmgp v0.4.0
+[2026-12-05 06:47:53 UTC][INFO] Wrote session info to part_2023-05/ghcn_round2_session_info.txt
+[2026-12-05 06:47:53 UTC][INFO] Loading pre-aggregated GHCN monthly CSV: prepared/data/ghcn_prism/ghcn_2023_station_months_prepared.csv
+[2026-12-05 06:47:53 UTC][INFO] Loaded pre-processed station-month CSV (17905 rows; official WBD HUC-2 regions=18/18)
+[2026-12-05 06:47:53 UTC][INFO] Loaded 25 km official WBD HUC-2 quadrature grid: 14449 cells across 18/18 basins.
+[2026-12-05 06:47:53 UTC][INFO] 
+=== Month 2023-05: n=17905 stations | S_conus=4606.1 km | Official WBD HUC-2 regions=18/18 | y_anom range=[-164.1, 284.5] mm ===
+[2026-12-05 06:48:06 UTC][INFO] Month 2023-05 | random_holdout fold 1 (seed=202601, n_train=14324, n_test=3581)
+[2026-12-05 06:55:34 UTC][INFO]   [LatticeKrig] tau.MLE=23.543 mm | lambda.MLE=0.008517 | lk_seed=203656
+[2026-12-05 06:55:35 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=21.96 CRPS=11.14 Cov95=0.955 W95=92.5 Wink=120.3 B99=0.0068 Time=15.1s
+[2026-12-05 06:55:36 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.56 CRPS=11.55 Cov95=0.944 W95=89.6 Wink=123.6 B99=0.0071 Time=8.7s
+[2026-12-05 06:55:37 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=22.57 CRPS=11.36 Cov95=0.944 W95=86.5 Wink=118.1 B99=0.0069 Time=8.9s
+[2026-12-05 06:55:39 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.28 CRPS=10.47 Cov95=0.949 W95=81.9 Wink=120.0 B99=0.0065 Time=139.9s
+[2026-12-05 06:55:40 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.00 CRPS=12.80 Cov95=0.940 W95=96.9 Wink=139.7 B99=0.0075 Time=274.9s
+[2026-12-05 06:55:40 UTC][INFO] Month 2023-05 | random_holdout fold 2 (seed=202602, n_train=14324, n_test=3581)
+[2026-12-05 07:03:19 UTC][INFO]   [LatticeKrig] tau.MLE=23.322 mm | lambda.MLE=0.008532 | lk_seed=203657
+[2026-12-05 07:03:20 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=22.75 CRPS=11.34 Cov95=0.951 W95=92.8 Wink=125.2 B99=0.0082 Time=14.2s
+[2026-12-05 07:03:21 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.92 CRPS=11.50 Cov95=0.933 W95=83.2 Wink=123.9 B99=0.0079 Time=8.7s
+[2026-12-05 07:03:23 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=23.03 CRPS=11.40 Cov95=0.940 W95=83.9 Wink=117.3 B99=0.0076 Time=8.8s
+[2026-12-05 07:03:24 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=21.12 CRPS=10.82 Cov95=0.938 W95=80.5 Wink=126.3 B99=0.0074 Time=163.1s
+[2026-12-05 07:03:25 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.76 CRPS=13.02 Cov95=0.941 W95=96.3 Wink=146.9 B99=0.0090 Time=264.6s
+[2026-12-05 07:03:25 UTC][INFO] Month 2023-05 | random_holdout fold 3 (seed=202603, n_train=14324, n_test=3581)
+[2026-12-05 07:11:47 UTC][INFO]   [LatticeKrig] tau.MLE=23.340 mm | lambda.MLE=0.008003 | lk_seed=203658
+[2026-12-05 07:11:48 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=22.46 CRPS=11.25 Cov95=0.953 W95=94.7 Wink=126.4 B99=0.0066 Time=13.9s
+[2026-12-05 07:11:49 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.64 CRPS=11.39 Cov95=0.948 W95=86.2 Wink=121.7 B99=0.0070 Time=8.2s
+[2026-12-05 07:11:51 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=22.68 CRPS=11.19 Cov95=0.952 W95=84.3 Wink=114.3 B99=0.0068 Time=8.3s
+[2026-12-05 07:11:52 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.63 CRPS=10.56 Cov95=0.940 W95=80.9 Wink=125.5 B99=0.0065 Time=190.6s
+[2026-12-05 07:11:53 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.61 CRPS=12.98 Cov95=0.941 W95=96.3 Wink=145.5 B99=0.0070 Time=281.1s
+[2026-12-05 07:11:53 UTC][INFO] Month 2023-05 | random_holdout fold 4 (seed=202604, n_train=14324, n_test=3581)
+[2026-12-05 07:19:49 UTC][INFO]   [LatticeKrig] tau.MLE=23.457 mm | lambda.MLE=0.008327 | lk_seed=203659
+[2026-12-05 07:19:50 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=21.99 CRPS=11.01 Cov95=0.958 W95=91.3 Wink=120.5 B99=0.0065 Time=13.6s
+[2026-12-05 07:19:51 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.11 CRPS=11.15 Cov95=0.940 W95=83.4 Wink=121.0 B99=0.0066 Time=8.6s
+[2026-12-05 07:19:52 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=22.14 CRPS=11.00 Cov95=0.939 W95=81.5 Wink=113.9 B99=0.0068 Time=8.8s
+[2026-12-05 07:19:54 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.44 CRPS=10.53 Cov95=0.946 W95=81.2 Wink=121.4 B99=0.0059 Time=160.0s
+[2026-12-05 07:19:55 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.09 CRPS=12.75 Cov95=0.941 W95=96.8 Wink=143.6 B99=0.0073 Time=284.7s
+[2026-12-05 07:19:55 UTC][INFO] Month 2023-05 | random_holdout fold 5 (seed=202605, n_train=14324, n_test=3581)
+[2026-12-05 07:26:12 UTC][INFO]   [LatticeKrig] tau.MLE=23.442 mm | lambda.MLE=0.007721 | lk_seed=203660
+[2026-12-05 07:26:13 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=22.21 CRPS=11.12 Cov95=0.956 W95=92.2 Wink=125.2 B99=0.0059 Time=14.5s
+[2026-12-05 07:26:14 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.49 CRPS=11.54 Cov95=0.960 W95=96.4 Wink=122.8 B99=0.0058 Time=8.5s
+[2026-12-05 07:26:15 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=22.48 CRPS=11.32 Cov95=0.957 W95=92.0 Wink=113.0 B99=0.0059 Time=8.7s
+[2026-12-05 07:26:17 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.42 CRPS=10.58 Cov95=0.944 W95=80.8 Wink=121.0 B99=0.0053 Time=59.9s
+[2026-12-05 07:26:18 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.11 CRPS=12.77 Cov95=0.942 W95=96.8 Wink=141.0 B99=0.0066 Time=285.2s
+[2026-12-05 07:26:18 UTC][INFO] Month 2023-05 | spatial_block_cv fold 1 (seed=203601, n_train=14324, n_test=3581, n_buf100=3266)
+[2026-12-05 07:34:58 UTC][INFO]   [LatticeKrig] tau.MLE=23.821 mm | lambda.MLE=0.009323 | lk_seed=204656
+[2026-12-05 07:34:59 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=164.57 CRPS=81.13 Cov95=0.995 W95=599.3 Wink=600.4 B99=0.0212 Time=12.8s
+[2026-12-05 07:35:01 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=335.63 CRPS=240.89 Cov95=0.182 W95=78.7 Wink=8680.9 B99=0.0101 Time=7.3s
+[2026-12-05 07:35:03 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=230.05 CRPS=169.44 Cov95=0.177 W95=55.5 Wink=6137.1 B99=0.0109 Time=7.3s
+[2026-12-05 07:35:05 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=29.18 CRPS=17.31 Cov95=0.998 W95=175.4 Wink=175.9 B99=0.0526 Time=163.2s
+[2026-12-05 07:35:08 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=27.59 CRPS=54.01 Cov95=1.000 W95=925.0 Wink=925.0 B99=0.1367 Time=329.6s
+[2026-12-05 07:35:09 UTC][INFO] Month 2023-05 | spatial_block_cv fold 2 (seed=203602, n_train=14324, n_test=3581, n_buf100=2375)
+[2026-12-05 07:42:36 UTC][INFO]   [LatticeKrig] tau.MLE=22.270 mm | lambda.MLE=0.006519 | lk_seed=204657
+[2026-12-05 07:42:37 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=75.84 CRPS=44.53 Cov95=0.734 W95=159.9 Wink=634.0 B99=0.0101 Time=12.5s
+[2026-12-05 07:42:39 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=113.40 CRPS=81.53 Cov95=0.276 W95=57.8 Wink=2651.3 B99=0.0246 Time=6.9s
+[2026-12-05 07:42:41 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=108.87 CRPS=78.28 Cov95=0.265 W95=50.2 Wink=2616.1 B99=0.0372 Time=7.0s
+[2026-12-05 07:42:43 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=61.31 CRPS=33.62 Cov95=0.778 W95=133.8 Wink=478.4 B99=0.0101 Time=143.1s
+[2026-12-05 07:42:45 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=70.06 CRPS=37.31 Cov95=0.946 W95=308.1 Wink=361.6 B99=0.0121 Time=277.9s
+[2026-12-05 07:42:46 UTC][INFO] Month 2023-05 | spatial_block_cv fold 3 (seed=203603, n_train=14324, n_test=3581, n_buf100=2463)
+[2026-12-05 07:50:40 UTC][INFO]   [LatticeKrig] tau.MLE=22.582 mm | lambda.MLE=0.007319 | lk_seed=204658
+[2026-12-05 07:50:42 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=47.32 CRPS=25.45 Cov95=0.910 W95=160.6 Wink=271.2 B99=0.0088 Time=14.2s
+[2026-12-05 07:50:43 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=45.78 CRPS=24.78 Cov95=0.883 W95=135.7 Wink=275.0 B99=0.0089 Time=9.0s
+[2026-12-05 07:50:45 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=45.57 CRPS=24.74 Cov95=0.829 W95=109.3 Wink=299.1 B99=0.0091 Time=9.2s
+[2026-12-05 07:50:47 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=39.11 CRPS=21.45 Cov95=0.933 W95=145.2 Wink=213.7 B99=0.0089 Time=168.6s
+[2026-12-05 07:50:49 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=51.94 CRPS=30.17 Cov95=0.965 W95=302.9 Wink=351.6 B99=0.0441 Time=273.3s
+[2026-12-05 07:50:50 UTC][INFO] Month 2023-05 | spatial_block_cv fold 4 (seed=203604, n_train=14324, n_test=3581, n_buf100=2522)
+[2026-12-05 07:58:16 UTC][INFO]   [LatticeKrig] tau.MLE=23.450 mm | lambda.MLE=0.006917 | lk_seed=204659
+[2026-12-05 07:58:17 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=33.93 CRPS=18.46 Cov95=0.977 W95=170.3 Wink=192.3 B99=0.0096 Time=14.4s
+[2026-12-05 07:58:19 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=33.92 CRPS=18.74 Cov95=0.965 W95=156.8 Wink=189.0 B99=0.0095 Time=9.0s
+[2026-12-05 07:58:21 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=32.82 CRPS=17.89 Cov95=0.950 W95=130.0 Wink=164.9 B99=0.0096 Time=9.1s
+[2026-12-05 07:58:23 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=32.43 CRPS=18.19 Cov95=0.970 W95=150.1 Wink=176.1 B99=0.0092 Time=139.2s
+[2026-12-05 07:58:25 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=48.35 CRPS=30.86 Cov95=0.981 W95=332.0 Wink=347.9 B99=0.0184 Time=274.7s
+[2026-12-05 07:58:26 UTC][INFO] Month 2023-05 | spatial_block_cv fold 5 (seed=203605, n_train=14324, n_test=3581, n_buf100=2973)
+[2026-12-05 08:05:20 UTC][INFO]   [LatticeKrig] tau.MLE=21.539 mm | lambda.MLE=0.008499 | lk_seed=204660
+[2026-12-05 08:05:21 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=106.10 CRPS=45.65 Cov95=0.952 W95=346.9 Wink=407.6 B99=0.0100 Time=14.1s
+[2026-12-05 08:05:23 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=68.87 CRPS=39.37 Cov95=0.755 W95=138.0 Wink=694.6 B99=0.0104 Time=8.7s
+[2026-12-05 08:05:25 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=64.77 CRPS=39.71 Cov95=0.729 W95=137.2 Wink=839.2 B99=0.0125 Time=8.9s
+[2026-12-05 08:05:27 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=43.89 CRPS=23.52 Cov95=0.929 W95=157.0 Wink=255.8 B99=0.0100 Time=60.4s
+[2026-12-05 08:05:29 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=49.63 CRPS=42.53 Cov95=0.985 W95=604.5 Wink=626.1 B99=0.0523 Time=321.8s
+[2026-12-05 08:05:31 UTC][INFO] Saved raw part RDS to part_2023-05/ghcn_round2_raw_part.rds
+[2026-12-05 08:05:33 UTC][INFO] ALL OUTPUTS WRITTEN SUCCESSFULLY to part_2023-05 (metrics_by_split=75 rows, huc2=180 rows, pit_rel=420 rows)
+
+--- PART LOG: sec5-part-2023-07 ---
+[2026-12-05 06:47:39 UTC][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 06:47:39 UTC][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 06:47:39 UTC][INFO] Active months: 2023-07 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 06:47:39 UTC][INFO] Package versions: bspmgp=0.4.0 | GpGp=1.0.0 | LatticeKrig=9.4.1 | sf=NOT_INSTALLED | data.table=1.18.6.1
+[2026-12-05 06:47:39 UTC][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:39 UTC][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 06:47:39 UTC][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 06:47:39 UTC][INFO] Loaded installed bspmgp v0.4.0
+[2026-12-05 06:47:39 UTC][INFO] Wrote session info to part_2023-07/ghcn_round2_session_info.txt
+[2026-12-05 06:47:39 UTC][INFO] Loading pre-aggregated GHCN monthly CSV: prepared/data/ghcn_prism/ghcn_2023_station_months_prepared.csv
+[2026-12-05 06:47:40 UTC][INFO] Loaded pre-processed station-month CSV (18045 rows; official WBD HUC-2 regions=18/18)
+[2026-12-05 06:47:40 UTC][INFO] Loaded 25 km official WBD HUC-2 quadrature grid: 14449 cells across 18/18 basins.
+[2026-12-05 06:47:40 UTC][INFO] 
+=== Month 2023-07: n=18045 stations | S_conus=4606.1 km | Official WBD HUC-2 regions=18/18 | y_anom range=[-185.3, 433.1] mm ===
+[2026-12-05 06:47:51 UTC][INFO] Month 2023-07 | random_holdout fold 1 (seed=202601, n_train=14436, n_test=3609)
+[2026-12-05 06:53:38 UTC][INFO]   [LatticeKrig] tau.MLE=30.024 mm | lambda.MLE=0.01063 | lk_seed=203656
+[2026-12-05 06:53:39 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=29.04 CRPS=13.93 Cov95=0.961 W95=115.9 Wink=145.2 B99=0.0065 Time=10.0s
+[2026-12-05 06:53:40 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=29.40 CRPS=14.19 Cov95=0.941 W95=105.4 Wink=146.7 B99=0.0062 Time=5.7s
+[2026-12-05 06:53:41 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=29.36 CRPS=14.08 Cov95=0.940 W95=106.0 Wink=145.2 B99=0.0060 Time=6.0s
+[2026-12-05 06:53:42 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=25.98 CRPS=13.36 Cov95=0.935 W95=100.6 Wink=157.8 B99=0.0059 Time=104.7s
+[2026-12-05 06:53:43 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=31.34 CRPS=16.55 Cov95=0.929 W95=123.4 Wink=188.0 B99=0.0069 Time=221.0s
+[2026-12-05 06:53:43 UTC][INFO] Month 2023-07 | random_holdout fold 2 (seed=202602, n_train=14436, n_test=3609)
+[2026-12-05 06:59:21 UTC][INFO]   [LatticeKrig] tau.MLE=30.020 mm | lambda.MLE=0.01203 | lk_seed=203657
+[2026-12-05 06:59:21 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=29.48 CRPS=14.11 Cov95=0.958 W95=115.3 Wink=150.7 B99=0.0073 Time=10.8s
+[2026-12-05 06:59:22 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=29.92 CRPS=14.38 Cov95=0.940 W95=105.2 Wink=151.8 B99=0.0070 Time=6.3s
+[2026-12-05 06:59:23 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=30.07 CRPS=14.30 Cov95=0.944 W95=106.8 Wink=145.1 B99=0.0069 Time=6.2s
+[2026-12-05 06:59:24 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=27.17 CRPS=13.76 Cov95=0.934 W95=100.3 Wink=166.1 B99=0.0065 Time=96.1s
+[2026-12-05 06:59:25 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=32.04 CRPS=16.80 Cov95=0.933 W95=123.6 Wink=196.1 B99=0.0078 Time=218.3s
+[2026-12-05 06:59:25 UTC][INFO] Month 2023-07 | random_holdout fold 3 (seed=202603, n_train=14436, n_test=3609)
+[2026-12-05 07:05:19 UTC][INFO]   [LatticeKrig] tau.MLE=30.290 mm | lambda.MLE=0.01252 | lk_seed=203658
+[2026-12-05 07:05:20 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=28.30 CRPS=13.76 Cov95=0.962 W95=116.9 Wink=144.7 B99=0.0073 Time=10.7s
+[2026-12-05 07:05:20 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=28.66 CRPS=14.13 Cov95=0.951 W95=110.1 Wink=144.2 B99=0.0069 Time=6.1s
+[2026-12-05 07:05:21 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=28.66 CRPS=13.97 Cov95=0.951 W95=108.1 Wink=139.5 B99=0.0067 Time=6.2s
+[2026-12-05 07:05:22 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=25.75 CRPS=13.28 Cov95=0.933 W95=100.5 Wink=155.4 B99=0.0073 Time=118.2s
+[2026-12-05 07:05:23 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=30.99 CRPS=16.53 Cov95=0.935 W95=124.5 Wink=181.4 B99=0.0079 Time=212.5s
+[2026-12-05 07:05:23 UTC][INFO] Month 2023-07 | random_holdout fold 4 (seed=202604, n_train=14436, n_test=3609)
+[2026-12-05 07:10:57 UTC][INFO]   [LatticeKrig] tau.MLE=30.287 mm | lambda.MLE=0.01182 | lk_seed=203659
+[2026-12-05 07:10:58 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=28.22 CRPS=13.64 Cov95=0.958 W95=114.3 Wink=145.2 B99=0.0067 Time=9.1s
+[2026-12-05 07:10:59 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=28.80 CRPS=14.26 Cov95=0.955 W95=117.5 Wink=149.5 B99=0.0067 Time=5.3s
+[2026-12-05 07:11:00 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=28.79 CRPS=13.99 Cov95=0.958 W95=115.3 Wink=143.3 B99=0.0069 Time=5.5s
+[2026-12-05 07:11:01 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=25.69 CRPS=13.22 Cov95=0.937 W95=101.5 Wink=155.3 B99=0.0058 Time=100.5s
+[2026-12-05 07:11:02 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=30.78 CRPS=16.27 Cov95=0.939 W95=124.6 Wink=185.5 B99=0.0080 Time=214.3s
+[2026-12-05 07:11:02 UTC][INFO] Month 2023-07 | random_holdout fold 5 (seed=202605, n_train=14436, n_test=3609)
+[2026-12-05 07:17:00 UTC][INFO]   [LatticeKrig] tau.MLE=30.159 mm | lambda.MLE=0.01199 | lk_seed=203660
+[2026-12-05 07:17:01 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=28.81 CRPS=13.66 Cov95=0.956 W95=114.9 Wink=150.6 B99=0.0070 Time=9.2s
+[2026-12-05 07:17:02 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=29.27 CRPS=14.03 Cov95=0.941 W95=105.8 Wink=151.4 B99=0.0070 Time=5.3s
+[2026-12-05 07:17:03 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=29.46 CRPS=14.00 Cov95=0.943 W95=107.3 Wink=148.1 B99=0.0072 Time=5.5s
+[2026-12-05 07:17:04 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=26.78 CRPS=13.51 Cov95=0.932 W95=100.2 Wink=164.1 B99=0.0067 Time=99.3s
+[2026-12-05 07:17:05 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=31.36 CRPS=16.40 Cov95=0.937 W95=124.1 Wink=190.7 B99=0.0076 Time=239.4s
+[2026-12-05 07:17:05 UTC][INFO] Month 2023-07 | spatial_block_cv fold 1 (seed=203601, n_train=14436, n_test=3609, n_buf100=3306)
+[2026-12-05 07:23:58 UTC][INFO]   [LatticeKrig] tau.MLE=31.943 mm | lambda.MLE=0.0153 | lk_seed=204656
+[2026-12-05 07:23:59 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=256.96 CRPS=147.71 Cov95=0.508 W95=446.4 Wink=1387.2 B99=0.0102 Time=10.1s
+[2026-12-05 07:24:00 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=260.94 CRPS=200.52 Cov95=0.105 W95=67.7 Wink=7170.4 B99=0.0235 Time=6.6s
+[2026-12-05 07:24:02 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=154.30 CRPS=123.02 Cov95=0.125 W95=51.5 Wink=4304.1 B99=0.0363 Time=6.6s
+[2026-12-05 07:24:03 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=29.56 CRPS=19.51 Cov95=1.000 W95=236.7 Wink=236.7 B99=0.2383 Time=138.3s
+[2026-12-05 07:24:05 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=42.77 CRPS=58.14 Cov95=1.000 W95=956.2 Wink=956.2 B99=0.1621 Time=251.4s
+[2026-12-05 07:24:05 UTC][INFO] Month 2023-07 | spatial_block_cv fold 2 (seed=203602, n_train=14436, n_test=3609, n_buf100=2389)
+[2026-12-05 07:29:43 UTC][INFO]   [LatticeKrig] tau.MLE=32.157 mm | lambda.MLE=0.01051 | lk_seed=204657
+[2026-12-05 07:29:44 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=37.70 CRPS=20.13 Cov95=0.940 W95=176.1 Wink=217.4 B99=0.0112 Time=10.0s
+[2026-12-05 07:29:45 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=84.15 CRPS=58.76 Cov95=0.285 W95=52.4 Wink=1813.2 B99=0.0100 Time=5.7s
+[2026-12-05 07:29:46 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=81.88 CRPS=56.61 Cov95=0.292 W95=50.2 Wink=1757.7 B99=0.0100 Time=5.8s
+[2026-12-05 07:29:48 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=32.83 CRPS=18.99 Cov95=0.982 W95=195.9 Wink=213.0 B99=0.0097 Time=109.4s
+[2026-12-05 07:29:49 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=39.64 CRPS=28.43 Cov95=0.994 W95=382.2 Wink=386.6 B99=0.0159 Time=206.6s
+[2026-12-05 07:29:49 UTC][INFO] Month 2023-07 | spatial_block_cv fold 3 (seed=203603, n_train=14436, n_test=3609, n_buf100=2452)
+[2026-12-05 07:34:57 UTC][INFO]   [LatticeKrig] tau.MLE=30.662 mm | lambda.MLE=0.01082 | lk_seed=204658
+[2026-12-05 07:34:58 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=51.12 CRPS=28.31 Cov95=0.920 W95=187.4 Wink=257.3 B99=0.0165 Time=10.1s
+[2026-12-05 07:34:59 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=58.11 CRPS=31.80 Cov95=0.879 W95=157.5 Wink=292.9 B99=0.0308 Time=5.7s
+[2026-12-05 07:35:00 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=59.05 CRPS=30.83 Cov95=0.821 W95=149.2 Wink=291.5 B99=0.0352 Time=5.9s
+[2026-12-05 07:35:01 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=40.19 CRPS=22.65 Cov95=0.978 W95=193.6 Wink=215.1 B99=0.0097 Time=77.1s
+[2026-12-05 07:35:03 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=51.98 CRPS=31.55 Cov95=0.987 W95=344.9 Wink=356.4 B99=0.0214 Time=208.4s
+[2026-12-05 07:35:03 UTC][INFO] Month 2023-07 | spatial_block_cv fold 4 (seed=203604, n_train=14436, n_test=3609, n_buf100=2725)
+[2026-12-05 07:40:38 UTC][INFO]   [LatticeKrig] tau.MLE=27.861 mm | lambda.MLE=0.01067 | lk_seed=204659
+[2026-12-05 07:40:39 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=54.69 CRPS=30.98 Cov95=0.897 W95=178.3 Wink=314.4 B99=0.0102 Time=10.2s
+[2026-12-05 07:40:40 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=54.94 CRPS=30.39 Cov95=0.894 W95=168.8 Wink=306.8 B99=0.0102 Time=6.0s
+[2026-12-05 07:40:41 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=56.02 CRPS=31.22 Cov95=0.904 W95=176.6 Wink=292.4 B99=0.0108 Time=6.1s
+[2026-12-05 07:40:43 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=51.56 CRPS=28.11 Cov95=0.920 W95=185.0 Wink=293.5 B99=0.0102 Time=108.1s
+[2026-12-05 07:40:44 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=65.35 CRPS=38.67 Cov95=0.966 W95=345.9 Wink=381.2 B99=0.0303 Time=204.3s
+[2026-12-05 07:40:45 UTC][INFO] Month 2023-07 | spatial_block_cv fold 5 (seed=203605, n_train=14436, n_test=3609, n_buf100=3051)
+[2026-12-05 07:46:48 UTC][INFO]   [LatticeKrig] tau.MLE=24.728 mm | lambda.MLE=0.0121 | lk_seed=204660
+[2026-12-05 07:46:49 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=153.62 CRPS=90.08 Cov95=0.676 W95=255.2 Wink=971.2 B99=0.0103 Time=9.8s
+[2026-12-05 07:46:50 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=104.48 CRPS=65.00 Cov95=0.608 W95=167.4 Wink=1267.6 B99=0.0103 Time=5.8s
+[2026-12-05 07:46:51 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=91.77 CRPS=57.62 Cov95=0.628 W95=154.8 Wink=975.2 B99=0.0103 Time=5.9s
+[2026-12-05 07:46:53 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=105.17 CRPS=63.30 Cov95=0.645 W95=174.0 Wink=1121.0 B99=0.0103 Time=105.8s
+[2026-12-05 07:46:54 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=76.21 CRPS=50.91 Cov95=0.973 W95=606.0 Wink=634.7 B99=0.0270 Time=236.2s
+[2026-12-05 07:46:55 UTC][INFO] Saved raw part RDS to part_2023-07/ghcn_round2_raw_part.rds
+[2026-12-05 07:46:57 UTC][INFO] ALL OUTPUTS WRITTEN SUCCESSFULLY to part_2023-07 (metrics_by_split=75 rows, huc2=180 rows, pit_rel=417 rows)
+
+--- PART LOG: sec5-part-2023-09 ---
+[2026-12-05 06:47:34 UTC][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 06:47:34 UTC][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 06:47:34 UTC][INFO] Active months: 2023-09 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 06:47:34 UTC][INFO] Package versions: bspmgp=0.4.0 | GpGp=1.0.0 | LatticeKrig=9.4.1 | sf=NOT_INSTALLED | data.table=1.18.6.1
+[2026-12-05 06:47:34 UTC][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:34 UTC][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 06:47:34 UTC][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 06:47:34 UTC][INFO] Loaded installed bspmgp v0.4.0
+[2026-12-05 06:47:34 UTC][INFO] Wrote session info to part_2023-09/ghcn_round2_session_info.txt
+[2026-12-05 06:47:34 UTC][INFO] Loading pre-aggregated GHCN monthly CSV: prepared/data/ghcn_prism/ghcn_2023_station_months_prepared.csv
+[2026-12-05 06:47:35 UTC][INFO] Loaded pre-processed station-month CSV (17587 rows; official WBD HUC-2 regions=18/18)
+[2026-12-05 06:47:35 UTC][INFO] Loaded 25 km official WBD HUC-2 quadrature grid: 14449 cells across 18/18 basins.
+[2026-12-05 06:47:35 UTC][INFO] 
+=== Month 2023-09: n=17587 stations | S_conus=4606.1 km | Official WBD HUC-2 regions=18/18 | y_anom range=[-183.7, 312] mm ===
+[2026-12-05 06:47:46 UTC][INFO] Month 2023-09 | random_holdout fold 1 (seed=202601, n_train=14069, n_test=3518)
+[2026-12-05 06:53:09 UTC][INFO]   [LatticeKrig] tau.MLE=24.140 mm | lambda.MLE=0.0071 | lk_seed=203656
+[2026-12-05 06:53:10 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=21.35 CRPS=10.51 Cov95=0.958 W95=92.7 Wink=122.6 B99=0.0059 Time=11.6s
+[2026-12-05 06:53:11 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=21.63 CRPS=10.90 Cov95=0.953 W95=87.1 Wink=123.2 B99=0.0059 Time=6.7s
+[2026-12-05 06:53:12 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=21.64 CRPS=10.58 Cov95=0.949 W95=82.6 Wink=114.7 B99=0.0059 Time=6.5s
+[2026-12-05 06:53:13 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=19.65 CRPS=10.04 Cov95=0.956 W95=83.2 Wink=119.2 B99=0.0049 Time=51.2s
+[2026-12-05 06:53:14 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=23.76 CRPS=12.46 Cov95=0.951 W95=99.6 Wink=144.7 B99=0.0067 Time=246.5s
+[2026-12-05 06:53:14 UTC][INFO] Month 2023-09 | random_holdout fold 2 (seed=202602, n_train=14069, n_test=3518)
+[2026-12-05 06:59:10 UTC][INFO]   [LatticeKrig] tau.MLE=23.904 mm | lambda.MLE=0.007838 | lk_seed=203657
+[2026-12-05 06:59:11 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=22.08 CRPS=10.76 Cov95=0.960 W95=90.7 Wink=122.2 B99=0.0057 Time=11.5s
+[2026-12-05 06:59:12 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.52 CRPS=11.20 Cov95=0.949 W95=86.3 Wink=122.5 B99=0.0056 Time=6.8s
+[2026-12-05 06:59:13 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=22.49 CRPS=10.87 Cov95=0.954 W95=84.3 Wink=110.6 B99=0.0054 Time=6.9s
+[2026-12-05 06:59:14 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.59 CRPS=10.41 Cov95=0.945 W95=81.4 Wink=127.2 B99=0.0056 Time=66.1s
+[2026-12-05 06:59:15 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=25.26 CRPS=13.08 Cov95=0.942 W95=98.8 Wink=152.2 B99=0.0071 Time=264.9s
+[2026-12-05 06:59:15 UTC][INFO] Month 2023-09 | random_holdout fold 3 (seed=202603, n_train=14069, n_test=3518)
+[2026-12-05 07:05:01 UTC][INFO]   [LatticeKrig] tau.MLE=24.052 mm | lambda.MLE=0.007202 | lk_seed=203658
+[2026-12-05 07:05:02 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=22.05 CRPS=10.89 Cov95=0.955 W95=92.2 Wink=125.1 B99=0.0058 Time=11.1s
+[2026-12-05 07:05:03 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.82 CRPS=11.36 Cov95=0.950 W95=91.3 Wink=131.0 B99=0.0062 Time=6.6s
+[2026-12-05 07:05:04 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=25.66 CRPS=11.26 Cov95=0.949 W95=88.5 Wink=128.4 B99=0.0065 Time=6.7s
+[2026-12-05 07:05:05 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=19.73 CRPS=10.19 Cov95=0.947 W95=82.4 Wink=120.1 B99=0.0054 Time=66.3s
+[2026-12-05 07:05:06 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=24.23 CRPS=12.62 Cov95=0.949 W95=99.3 Wink=146.2 B99=0.0074 Time=255.6s
+[2026-12-05 07:05:06 UTC][INFO] Month 2023-09 | random_holdout fold 4 (seed=202604, n_train=14069, n_test=3518)
+[2026-12-05 07:11:10 UTC][INFO]   [LatticeKrig] tau.MLE=23.810 mm | lambda.MLE=0.006772 | lk_seed=203659
+[2026-12-05 07:11:11 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=22.67 CRPS=11.07 Cov95=0.964 W95=97.3 Wink=122.7 B99=0.0051 Time=10.7s
+[2026-12-05 07:11:12 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.77 CRPS=11.17 Cov95=0.952 W95=86.1 Wink=120.9 B99=0.0050 Time=6.6s
+[2026-12-05 07:11:13 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=23.01 CRPS=11.05 Cov95=0.955 W95=86.7 Wink=116.6 B99=0.0051 Time=6.6s
+[2026-12-05 07:11:14 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.70 CRPS=10.41 Cov95=0.948 W95=82.1 Wink=129.8 B99=0.0048 Time=79.1s
+[2026-12-05 07:11:15 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=25.00 CRPS=12.93 Cov95=0.939 W95=98.4 Wink=154.6 B99=0.0067 Time=261.2s
+[2026-12-05 07:11:15 UTC][INFO] Month 2023-09 | random_holdout fold 5 (seed=202605, n_train=14069, n_test=3518)
+[2026-12-05 07:16:59 UTC][INFO]   [LatticeKrig] tau.MLE=23.719 mm | lambda.MLE=0.006636 | lk_seed=203660
+[2026-12-05 07:17:00 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=22.67 CRPS=11.02 Cov95=0.956 W95=90.8 Wink=129.2 B99=0.0048 Time=11.4s
+[2026-12-05 07:17:01 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=22.91 CRPS=11.43 Cov95=0.958 W95=93.4 Wink=127.1 B99=0.0050 Time=6.5s
+[2026-12-05 07:17:02 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=22.88 CRPS=10.96 Cov95=0.953 W95=86.4 Wink=115.0 B99=0.0051 Time=7.2s
+[2026-12-05 07:17:03 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.31 CRPS=10.27 Cov95=0.943 W95=80.7 Wink=124.6 B99=0.0039 Time=60.7s
+[2026-12-05 07:17:04 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=25.04 CRPS=12.90 Cov95=0.946 W95=98.1 Wink=153.9 B99=0.0061 Time=258.3s
+[2026-12-05 07:17:04 UTC][INFO] Month 2023-09 | spatial_block_cv fold 1 (seed=203601, n_train=14069, n_test=3518, n_buf100=3186)
+[2026-12-05 07:22:55 UTC][INFO]   [LatticeKrig] tau.MLE=24.141 mm | lambda.MLE=0.01055 | lk_seed=204656
+[2026-12-05 07:22:56 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=296.90 CRPS=202.57 Cov95=0.179 W95=241.7 Wink=5083.3 B99=0.0102 Time=9.9s
+[2026-12-05 07:22:57 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=270.54 CRPS=205.98 Cov95=0.167 W95=82.6 Wink=7238.3 B99=0.0102 Time=6.4s
+[2026-12-05 07:22:59 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=134.70 CRPS=108.31 Cov95=0.161 W95=38.4 Wink=3873.9 B99=0.0102 Time=6.5s
+[2026-12-05 07:23:01 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=24.57 CRPS=15.76 Cov95=0.996 W95=194.9 Wink=201.2 B99=0.0184 Time=44.2s
+[2026-12-05 07:23:02 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=111.50 CRPS=70.35 Cov95=1.000 W95=877.5 Wink=877.5 B99=0.0549 Time=283.7s
+[2026-12-05 07:23:03 UTC][INFO] Month 2023-09 | spatial_block_cv fold 2 (seed=203602, n_train=14070, n_test=3517, n_buf100=2377)
+[2026-12-05 07:28:22 UTC][INFO]   [LatticeKrig] tau.MLE=25.322 mm | lambda.MLE=0.005862 | lk_seed=204657
+[2026-12-05 07:28:23 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=47.80 CRPS=27.43 Cov95=0.903 W95=151.7 Wink=228.6 B99=0.0123 Time=10.7s
+[2026-12-05 07:28:24 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=50.35 CRPS=29.25 Cov95=0.666 W95=80.2 Wink=570.3 B99=0.0332 Time=6.2s
+[2026-12-05 07:28:26 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=57.66 CRPS=32.83 Cov95=0.640 W95=83.7 Wink=660.4 B99=0.0836 Time=6.4s
+[2026-12-05 07:28:28 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=27.44 CRPS=15.78 Cov95=0.989 W95=152.8 Wink=158.8 B99=0.0105 Time=55.6s
+[2026-12-05 07:28:29 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=35.58 CRPS=28.08 Cov95=0.996 W95=376.3 Wink=378.1 B99=0.0606 Time=240.1s
+[2026-12-05 07:28:30 UTC][INFO] Month 2023-09 | spatial_block_cv fold 3 (seed=203603, n_train=14070, n_test=3517, n_buf100=2390)
+[2026-12-05 07:34:25 UTC][INFO]   [LatticeKrig] tau.MLE=23.495 mm | lambda.MLE=0.006428 | lk_seed=204658
+[2026-12-05 07:34:25 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=52.71 CRPS=30.47 Cov95=0.793 W95=137.0 Wink=389.4 B99=0.0102 Time=10.7s
+[2026-12-05 07:34:27 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=58.20 CRPS=33.58 Cov95=0.725 W95=117.9 Wink=544.8 B99=0.0102 Time=6.4s
+[2026-12-05 07:34:29 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=59.98 CRPS=34.57 Cov95=0.693 W95=111.3 Wink=573.1 B99=0.0120 Time=6.4s
+[2026-12-05 07:34:30 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=46.32 CRPS=24.52 Cov95=0.909 W95=145.0 Wink=265.2 B99=0.0102 Time=80.3s
+[2026-12-05 07:34:32 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=70.01 CRPS=37.51 Cov95=0.960 W95=322.4 Wink=373.8 B99=0.0172 Time=250.9s
+[2026-12-05 07:34:32 UTC][INFO] Month 2023-09 | spatial_block_cv fold 4 (seed=203604, n_train=14070, n_test=3517, n_buf100=2552)
+[2026-12-05 07:40:08 UTC][INFO]   [LatticeKrig] tau.MLE=24.060 mm | lambda.MLE=0.006432 | lk_seed=204659
+[2026-12-05 07:40:09 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=48.06 CRPS=25.17 Cov95=0.956 W95=182.8 Wink=226.6 B99=0.0113 Time=12.0s
+[2026-12-05 07:40:11 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=53.21 CRPS=25.34 Cov95=0.941 W95=165.1 Wink=309.4 B99=0.0105 Time=6.9s
+[2026-12-05 07:40:12 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=43.89 CRPS=22.29 Cov95=0.906 W95=129.2 Wink=264.0 B99=0.0104 Time=7.0s
+[2026-12-05 07:40:14 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=35.68 CRPS=20.06 Cov95=0.978 W95=149.7 Wink=175.9 B99=0.0101 Time=56.3s
+[2026-12-05 07:40:15 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=49.19 CRPS=31.07 Cov95=0.984 W95=356.5 Wink=372.1 B99=0.0366 Time=253.7s
+[2026-12-05 07:40:16 UTC][INFO] Month 2023-09 | spatial_block_cv fold 5 (seed=203605, n_train=14069, n_test=3518, n_buf100=3091)
+[2026-12-05 07:46:44 UTC][INFO]   [LatticeKrig] tau.MLE=19.110 mm | lambda.MLE=0.008473 | lk_seed=204660
+[2026-12-05 07:46:45 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=71.03 CRPS=38.28 Cov95=0.962 W95=308.9 Wink=348.8 B99=0.0135 Time=9.3s
+[2026-12-05 07:46:46 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=88.06 CRPS=53.98 Cov95=0.574 W95=120.2 Wink=1103.3 B99=0.0102 Time=6.6s
+[2026-12-05 07:46:48 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=84.33 CRPS=51.72 Cov95=0.610 W95=116.4 Wink=983.3 B99=0.0103 Time=6.6s
+[2026-12-05 07:46:50 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=85.27 CRPS=49.92 Cov95=0.644 W95=132.1 Wink=946.2 B99=0.0102 Time=83.9s
+[2026-12-05 07:46:51 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=112.13 CRPS=62.11 Cov95=0.966 W95=585.4 Wink=641.5 B99=0.0125 Time=281.4s
+[2026-12-05 07:46:53 UTC][INFO] Saved raw part RDS to part_2023-09/ghcn_round2_raw_part.rds
+[2026-12-05 07:46:55 UTC][INFO] ALL OUTPUTS WRITTEN SUCCESSFULLY to part_2023-09 (metrics_by_split=75 rows, huc2=180 rows, pit_rel=408 rows)
+
+--- PART LOG: sec5-part-2023-11 ---
+[2026-12-05 06:47:43 UTC][INFO] === Section 5 GHCN-Daily + PRISM 30-yr Normals Real-Data Benchmark (Round 3) ===
+[2026-12-05 06:47:43 UTC][INFO] Pre-specified 6-month 2023 schedule: Jan 2023 chosen for extreme CA Atmospheric River; Mar/May/Jul/Sep/Nov 2023 for fixed bi-monthly seasonal contrast.
+[2026-12-05 06:47:43 UTC][INFO] Active months: 2023-11 | smoke_test=FALSE | B=199 | n_folds=5 | n_blocks_1d=6 | m_nn=16 | min_leaf=200 | max_depth=3 | buf_km=100
+[2026-12-05 06:47:43 UTC][INFO] Package versions: bspmgp=0.4.0 | GpGp=1.0.0 | LatticeKrig=9.4.1 | sf=NOT_INSTALLED | data.table=1.18.6.1
+[2026-12-05 06:47:43 UTC][INFO] GpGp settings: covfun_name='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:43 UTC][INFO] LatticeKrig settings: nlevel=3, NC=16, a.wght=4.5, LKrig.sim.conditional M=199, observation-noise SD = fit$tau.MLE, per-split seed + RNG reset
+[2026-12-05 06:47:43 UTC][INFO] Data URLs: GHCN 2023 = https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2023.csv.gz | Stations = https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt | PRISM normals = Oregon State PRISM 1991-2020 30-yr monthly ppt normals | USGS WBD HUC-2 = The National Map WBD MapServer/1 & Staged Products
+[2026-12-05 06:47:43 UTC][INFO] Loaded installed bspmgp v0.4.0
+[2026-12-05 06:47:43 UTC][INFO] Wrote session info to part_2023-11/ghcn_round2_session_info.txt
+[2026-12-05 06:47:43 UTC][INFO] Loading pre-aggregated GHCN monthly CSV: prepared/data/ghcn_prism/ghcn_2023_station_months_prepared.csv
+[2026-12-05 06:47:44 UTC][INFO] Loaded pre-processed station-month CSV (17131 rows; official WBD HUC-2 regions=18/18)
+[2026-12-05 06:47:44 UTC][INFO] Loaded 25 km official WBD HUC-2 quadrature grid: 14449 cells across 18/18 basins.
+[2026-12-05 06:47:44 UTC][INFO] 
+=== Month 2023-11: n=17131 stations | S_conus=4606.1 km | Official WBD HUC-2 regions=18/18 | y_anom range=[-213.1, 288.3] mm ===
+[2026-12-05 06:47:59 UTC][INFO] Month 2023-11 | random_holdout fold 1 (seed=202601, n_train=13704, n_test=3427)
+[2026-12-05 06:56:26 UTC][INFO]   [LatticeKrig] tau.MLE=12.066 mm | lambda.MLE=0.005721 | lk_seed=203656
+[2026-12-05 06:56:28 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=11.66 CRPS=4.90 Cov95=0.959 W95=46.9 Wink=67.5 B99=0.0023 Time=17.2s
+[2026-12-05 06:56:29 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=11.74 CRPS=5.09 Cov95=0.920 W95=37.4 Wink=67.8 B99=0.0023 Time=10.3s
+[2026-12-05 06:56:31 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=11.79 CRPS=5.05 Cov95=0.928 W95=37.5 Wink=65.4 B99=0.0023 Time=10.3s
+[2026-12-05 06:56:32 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=11.14 CRPS=5.15 Cov95=0.958 W95=44.9 Wink=71.4 B99=0.0020 Time=171.2s
+[2026-12-05 06:56:34 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=12.69 CRPS=5.99 Cov95=0.952 W95=49.9 Wink=82.8 B99=0.0027 Time=298.1s
+[2026-12-05 06:56:34 UTC][INFO] Month 2023-11 | random_holdout fold 2 (seed=202602, n_train=13704, n_test=3427)
+[2026-12-05 07:08:58 UTC][INFO]   [LatticeKrig] tau.MLE=12.035 mm | lambda.MLE=0.005533 | lk_seed=203657
+[2026-12-05 07:09:00 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=11.57 CRPS=5.18 Cov95=0.963 W95=50.5 Wink=68.3 B99=0.0033 Time=16.5s
+[2026-12-05 07:09:01 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=11.97 CRPS=5.44 Cov95=0.945 W95=42.9 Wink=66.0 B99=0.0035 Time=10.0s
+[2026-12-05 07:09:03 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=12.03 CRPS=5.48 Cov95=0.942 W95=44.1 Wink=66.1 B99=0.0035 Time=10.0s
+[2026-12-05 07:09:04 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=11.26 CRPS=5.43 Cov95=0.948 W95=44.9 Wink=74.4 B99=0.0029 Time=402.2s
+[2026-12-05 07:09:06 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=12.90 CRPS=6.29 Cov95=0.945 W95=49.9 Wink=85.5 B99=0.0044 Time=305.5s
+[2026-12-05 07:09:06 UTC][INFO] Month 2023-11 | random_holdout fold 3 (seed=202603, n_train=13704, n_test=3427)
+[2026-12-05 07:16:27 UTC][INFO]   [LatticeKrig] tau.MLE=12.047 mm | lambda.MLE=0.00554 | lk_seed=203658
+[2026-12-05 07:16:29 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=12.15 CRPS=5.16 Cov95=0.959 W95=46.1 Wink=68.4 B99=0.0023 Time=16.5s
+[2026-12-05 07:16:30 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=12.42 CRPS=5.36 Cov95=0.938 W95=39.8 Wink=66.6 B99=0.0028 Time=10.0s
+[2026-12-05 07:16:32 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=12.37 CRPS=5.29 Cov95=0.929 W95=37.9 Wink=65.6 B99=0.0028 Time=10.1s
+[2026-12-05 07:16:34 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=11.79 CRPS=5.39 Cov95=0.953 W95=44.5 Wink=76.6 B99=0.0024 Time=104.8s
+[2026-12-05 07:16:35 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=12.87 CRPS=6.10 Cov95=0.952 W95=49.9 Wink=83.4 B99=0.0034 Time=299.9s
+[2026-12-05 07:16:35 UTC][INFO] Month 2023-11 | random_holdout fold 4 (seed=202604, n_train=13704, n_test=3427)
+[2026-12-05 07:23:42 UTC][INFO]   [LatticeKrig] tau.MLE=12.052 mm | lambda.MLE=0.006495 | lk_seed=203659
+[2026-12-05 07:23:44 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=11.97 CRPS=4.99 Cov95=0.965 W95=48.7 Wink=67.4 B99=0.0034 Time=17.1s
+[2026-12-05 07:23:45 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=12.09 CRPS=5.13 Cov95=0.945 W95=38.5 Wink=66.0 B99=0.0033 Time=9.8s
+[2026-12-05 07:23:47 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=12.07 CRPS=5.05 Cov95=0.941 W95=37.2 Wink=63.6 B99=0.0033 Time=9.9s
+[2026-12-05 07:23:48 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=11.57 CRPS=5.23 Cov95=0.959 W95=44.9 Wink=73.8 B99=0.0032 Time=95.3s
+[2026-12-05 07:23:50 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=12.92 CRPS=6.02 Cov95=0.957 W95=49.9 Wink=82.3 B99=0.0040 Time=294.7s
+[2026-12-05 07:23:50 UTC][INFO] Month 2023-11 | random_holdout fold 5 (seed=202605, n_train=13704, n_test=3427)
+[2026-12-05 07:31:04 UTC][INFO]   [LatticeKrig] tau.MLE=12.265 mm | lambda.MLE=0.006899 | lk_seed=203660
+[2026-12-05 07:31:06 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=11.53 CRPS=4.93 Cov95=0.966 W95=48.0 Wink=65.0 B99=0.0025 Time=16.6s
+[2026-12-05 07:31:07 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=11.67 CRPS=5.26 Cov95=0.947 W95=42.1 Wink=64.2 B99=0.0027 Time=10.4s
+[2026-12-05 07:31:09 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=11.66 CRPS=5.18 Cov95=0.950 W95=41.1 Wink=60.6 B99=0.0027 Time=10.1s
+[2026-12-05 07:31:10 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=10.97 CRPS=5.18 Cov95=0.959 W95=45.5 Wink=70.8 B99=0.0021 Time=102.3s
+[2026-12-05 07:31:12 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=12.31 CRPS=5.95 Cov95=0.960 W95=50.7 Wink=77.2 B99=0.0030 Time=295.0s
+[2026-12-05 07:31:12 UTC][INFO] Month 2023-11 | spatial_block_cv fold 1 (seed=203601, n_train=13704, n_test=3427, n_buf100=3165)
+[2026-12-05 07:39:05 UTC][INFO]   [LatticeKrig] tau.MLE=10.682 mm | lambda.MLE=0.008625 | lk_seed=204656
+[2026-12-05 07:39:07 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=29.20 CRPS=13.75 Cov95=0.979 W95=134.7 Wink=153.4 B99=0.0562 Time=16.7s
+[2026-12-05 07:39:10 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=59.52 CRPS=41.28 Cov95=0.281 W95=40.2 Wink=1203.0 B99=0.0102 Time=9.8s
+[2026-12-05 07:39:13 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=61.65 CRPS=42.30 Cov95=0.285 W95=42.1 Wink=1220.4 B99=0.0102 Time=10.1s
+[2026-12-05 07:39:16 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=29.21 CRPS=14.13 Cov95=0.961 W95=115.6 Wink=173.7 B99=0.0310 Time=91.4s
+[2026-12-05 07:39:19 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=39.94 CRPS=30.21 Cov95=0.999 W95=427.9 Wink=429.6 B99=0.1237 Time=345.4s
+[2026-12-05 07:39:20 UTC][INFO] Month 2023-11 | spatial_block_cv fold 2 (seed=203602, n_train=13705, n_test=3426, n_buf100=2318)
+[2026-12-05 07:46:02 UTC][INFO]   [LatticeKrig] tau.MLE=12.996 mm | lambda.MLE=0.00499 | lk_seed=204657
+[2026-12-05 07:46:04 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=14.63 CRPS=6.72 Cov95=0.994 W95=86.8 Wink=88.2 B99=0.0066 Time=16.3s
+[2026-12-05 07:46:07 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=12.57 CRPS=6.69 Cov95=0.986 W95=67.5 Wink=75.1 B99=0.0082 Time=9.8s
+[2026-12-05 07:46:09 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=17.91 CRPS=7.75 Cov95=0.982 W95=71.9 Wink=85.9 B99=0.0144 Time=10.1s
+[2026-12-05 07:46:12 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=12.01 CRPS=7.06 Cov95=0.988 W95=83.2 Wink=92.7 B99=0.0091 Time=87.2s
+[2026-12-05 07:46:14 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=15.93 CRPS=14.76 Cov95=0.996 W95=214.9 Wink=215.8 B99=0.0207 Time=278.7s
+[2026-12-05 07:46:16 UTC][INFO] Month 2023-11 | spatial_block_cv fold 3 (seed=203603, n_train=13705, n_test=3426, n_buf100=2351)
+[2026-12-05 07:53:46 UTC][INFO]   [LatticeKrig] tau.MLE=12.516 mm | lambda.MLE=0.005167 | lk_seed=204658
+[2026-12-05 07:53:47 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=17.14 CRPS=9.38 Cov95=0.979 W95=83.5 Wink=92.0 B99=0.0069 Time=18.8s
+[2026-12-05 07:53:50 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=21.90 CRPS=11.95 Cov95=0.890 W95=62.2 Wink=119.9 B99=0.0105 Time=10.0s
+[2026-12-05 07:53:52 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=21.90 CRPS=12.04 Cov95=0.865 W95=56.2 Wink=126.2 B99=0.0121 Time=10.2s
+[2026-12-05 07:53:55 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=18.82 CRPS=10.32 Cov95=0.957 W95=79.5 Wink=94.6 B99=0.0089 Time=125.7s
+[2026-12-05 07:53:57 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=23.64 CRPS=15.27 Cov95=0.990 W95=196.1 Wink=200.2 B99=0.0400 Time=285.3s
+[2026-12-05 07:53:58 UTC][INFO] Month 2023-11 | spatial_block_cv fold 4 (seed=203604, n_train=13705, n_test=3426, n_buf100=2480)
+[2026-12-05 08:02:31 UTC][INFO]   [LatticeKrig] tau.MLE=12.680 mm | lambda.MLE=0.00706 | lk_seed=204659
+[2026-12-05 08:02:32 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=17.87 CRPS=9.69 Cov95=0.972 W95=120.4 Wink=132.1 B99=0.0087 Time=15.8s
+[2026-12-05 08:02:35 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=17.93 CRPS=9.87 Cov95=0.917 W95=58.2 Wink=92.4 B99=0.0078 Time=10.3s
+[2026-12-05 08:02:37 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=17.95 CRPS=9.86 Cov95=0.907 W95=57.0 Wink=94.3 B99=0.0077 Time=10.1s
+[2026-12-05 08:02:40 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=20.66 CRPS=11.44 Cov95=0.942 W95=77.1 Wink=101.5 B99=0.0081 Time=200.2s
+[2026-12-05 08:02:42 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=31.79 CRPS=18.13 Cov95=0.987 W95=176.1 Wink=180.9 B99=0.0131 Time=275.7s
+[2026-12-05 08:02:44 UTC][INFO] Month 2023-11 | spatial_block_cv fold 5 (seed=203605, n_train=13705, n_test=3426, n_buf100=2862)
+[2026-12-05 08:11:08 UTC][INFO]   [LatticeKrig] tau.MLE=10.492 mm | lambda.MLE=0.01149 | lk_seed=204660
+[2026-12-05 08:11:09 UTC][INFO]   SB-BPP (bspmgp)                       | RMSE=41.87 CRPS=23.32 Cov95=0.946 W95=159.8 Wink=222.5 B99=0.0101 Time=16.4s
+[2026-12-05 08:11:12 UTC][INFO]   Hard-Partition Gaussian NNGP          | RMSE=73.58 CRPS=47.58 Cov95=0.415 W95=54.7 Wink=1453.0 B99=0.0159 Time=10.2s
+[2026-12-05 08:11:14 UTC][INFO]   Cell-Wise Yeo-Johnson NNGP            | RMSE=81.70 CRPS=52.47 Cov95=0.427 W95=64.3 Wink=1555.4 B99=0.0333 Time=11.0s
+[2026-12-05 08:11:18 UTC][INFO]   GpGp (CRAN Vecchia GP)                | RMSE=35.24 CRPS=15.59 Cov95=0.895 W95=77.4 Wink=261.8 B99=0.0102 Time=124.4s
+[2026-12-05 08:11:20 UTC][INFO]   LatticeKrig (CRAN Multiresolution GP) | RMSE=29.63 CRPS=21.10 Cov95=0.968 W95=262.1 Wink=279.5 B99=0.0095 Time=341.9s
+[2026-12-05 08:11:22 UTC][INFO] Saved raw part RDS to part_2023-11/ghcn_round2_raw_part.rds
+[2026-12-05 08:11:25 UTC][INFO] ALL OUTPUTS WRITTEN SUCCESSFULLY to part_2023-11 (metrics_by_split=75 rows, huc2=180 rows, pit_rel=420 rows) 

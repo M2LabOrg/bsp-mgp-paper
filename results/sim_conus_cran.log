@@ -1,0 +1,134 @@
+[2026-12-05 13:09:41 GMT][INFO] === Merging 10 CRAN synthetic chunks into merged_results ===
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m0-c1
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m0-c2
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m0-c3
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m0-c4
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m0-c5
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m1-c1
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m1-c2
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m1-c3
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m1-c4
+[2026-12-05 13:09:41 GMT][INFO] Loaded 4 replicate records from downloaded_artifacts/sec5-cran-m1-c5
+[2026-12-05 13:09:41 GMT][INFO] Pooled conus_precip_random: 20 replicates
+[2026-12-05 13:09:41 GMT][INFO] Pooled conus_precip_block: 20 replicates
+[2026-12-05 13:09:41 GMT][INFO] Wrote merged CRAN synthetic CONUS summary to merged_results/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m0-c1 ---
+[2026-12-05 06:48:00 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=1..4 of 20, modes=0, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:48:00 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:48:00 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:48:00 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:53:31 UTC][INFO] conus_precip_random rep 1/20 (seed=20261299) | GpGp CRPS=0.3792 YCov95=0.958 (42.9s) | LK CRPS=0.3782 YCov95=0.956 tau=0.768 lam=0.2501 (286.7s)
+[2026-12-05 06:59:23 UTC][INFO] conus_precip_random rep 2/20 (seed=20261300) | GpGp CRPS=0.3639 YCov95=0.967 (49.2s) | LK CRPS=0.3622 YCov95=0.967 tau=0.798 lam=0.2676 (302.4s)
+[2026-12-05 07:04:59 UTC][INFO] conus_precip_random rep 3/20 (seed=20261301) | GpGp CRPS=0.3780 YCov95=0.961 (42.5s) | LK CRPS=0.3754 YCov95=0.961 tau=0.784 lam=0.3075 (291.9s)
+[2026-12-05 07:10:53 UTC][INFO] conus_precip_random rep 4/20 (seed=20261302) | GpGp CRPS=0.3664 YCov95=0.959 (54.0s) | LK CRPS=0.3665 YCov95=0.958 tau=0.737 lam=0.2348 (299.6s)
+[2026-12-05 07:10:53 UTC][INFO] Saved raw chunk RDS to cran_m0_c1/cran_part.rds
+[2026-12-05 07:10:53 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m0_c1/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m0-c2 ---
+[2026-12-05 06:47:42 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=5..8 of 20, modes=0, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:42 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:42 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:42 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:56:54 UTC][INFO] conus_precip_random rep 5/20 (seed=20261303) | GpGp CRPS=0.4004 YCov95=0.950 (67.8s) | LK CRPS=0.4013 YCov95=0.948 tau=0.744 lam=0.2495 (482.0s)
+[2026-12-05 07:06:11 UTC][INFO] conus_precip_random rep 6/20 (seed=20261304) | GpGp CRPS=0.3777 YCov95=0.948 (81.8s) | LK CRPS=0.3807 YCov95=0.952 tau=0.722 lam=0.1606 (473.8s)
+[2026-12-05 07:15:16 UTC][INFO] conus_precip_random rep 7/20 (seed=20261305) | GpGp CRPS=0.3964 YCov95=0.941 (71.0s) | LK CRPS=0.3959 YCov95=0.939 tau=0.696 lam=0.1628 (472.9s)
+[2026-12-05 07:24:18 UTC][INFO] conus_precip_random rep 8/20 (seed=20261306) | GpGp CRPS=0.3657 YCov95=0.960 (70.8s) | LK CRPS=0.3660 YCov95=0.954 tau=0.731 lam=0.2353 (469.5s)
+[2026-12-05 07:24:18 UTC][INFO] Saved raw chunk RDS to cran_m0_c2/cran_part.rds
+[2026-12-05 07:24:18 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m0_c2/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m0-c3 ---
+[2026-12-05 06:47:44 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=9..12 of 20, modes=0, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:44 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:44 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:44 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:55:32 UTC][INFO] conus_precip_random rep 9/20 (seed=20261307) | GpGp CRPS=0.3802 YCov95=0.950 (55.1s) | LK CRPS=0.3809 YCov95=0.951 tau=0.728 lam=0.1681 (411.4s)
+[2026-12-05 07:03:26 UTC][INFO] conus_precip_random rep 10/20 (seed=20261308) | GpGp CRPS=0.3830 YCov95=0.959 (64.1s) | LK CRPS=0.3820 YCov95=0.959 tau=0.771 lam=0.2146 (409.5s)
+[2026-12-05 07:11:00 UTC][INFO] conus_precip_random rep 11/20 (seed=20261309) | GpGp CRPS=0.3615 YCov95=0.965 (52.0s) | LK CRPS=0.3607 YCov95=0.965 tau=0.749 lam=0.3269 (400.3s)
+[2026-12-05 07:18:51 UTC][INFO] conus_precip_random rep 12/20 (seed=20261310) | GpGp CRPS=0.3931 YCov95=0.973 (61.8s) | LK CRPS=0.3943 YCov95=0.974 tau=0.909 lam=0.2731 (408.1s)
+[2026-12-05 07:18:51 UTC][INFO] Saved raw chunk RDS to cran_m0_c3/cran_part.rds
+[2026-12-05 07:18:51 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m0_c3/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m0-c4 ---
+[2026-12-05 06:47:43 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=13..16 of 20, modes=0, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:43 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:43 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:43 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:53:47 UTC][INFO] conus_precip_random rep 13/20 (seed=20261311) | GpGp CRPS=0.3748 YCov95=0.960 (48.7s) | LK CRPS=0.3732 YCov95=0.953 tau=0.733 lam=0.2542 (313.7s)
+[2026-12-05 06:59:58 UTC][INFO] conus_precip_random rep 14/20 (seed=20261312) | GpGp CRPS=0.3721 YCov95=0.960 (51.9s) | LK CRPS=0.3709 YCov95=0.961 tau=0.746 lam=0.1682 (319.0s)
+[2026-12-05 07:06:11 UTC][INFO] conus_precip_random rep 15/20 (seed=20261313) | GpGp CRPS=0.3747 YCov95=0.962 (56.5s) | LK CRPS=0.3719 YCov95=0.964 tau=0.793 lam=0.1604 (314.7s)
+[2026-12-05 07:12:41 UTC][INFO] conus_precip_random rep 16/20 (seed=20261314) | GpGp CRPS=0.3835 YCov95=0.957 (50.7s) | LK CRPS=0.3822 YCov95=0.956 tau=0.775 lam=0.1585 (339.0s)
+[2026-12-05 07:12:41 UTC][INFO] Saved raw chunk RDS to cran_m0_c4/cran_part.rds
+[2026-12-05 07:12:41 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m0_c4/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m0-c5 ---
+[2026-12-05 06:47:28 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=17..20 of 20, modes=0, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:28 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:28 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:28 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:52:44 UTC][INFO] conus_precip_random rep 17/20 (seed=20261315) | GpGp CRPS=0.3755 YCov95=0.965 (40.8s) | LK CRPS=0.3745 YCov95=0.965 tau=0.768 lam=0.1896 (274.5s)
+[2026-12-05 06:58:19 UTC][INFO] conus_precip_random rep 18/20 (seed=20261316) | GpGp CRPS=0.3802 YCov95=0.960 (49.3s) | LK CRPS=0.3815 YCov95=0.960 tau=0.746 lam=0.2046 (285.3s)
+[2026-12-05 07:04:07 UTC][INFO] conus_precip_random rep 19/20 (seed=20261317) | GpGp CRPS=0.3988 YCov95=0.951 (42.5s) | LK CRPS=0.3976 YCov95=0.953 tau=0.793 lam=0.2126 (304.7s)
+[2026-12-05 07:10:05 UTC][INFO] conus_precip_random rep 20/20 (seed=20261318) | GpGp CRPS=0.3816 YCov95=0.964 (49.4s) | LK CRPS=0.3812 YCov95=0.969 tau=0.807 lam=0.2158 (307.5s)
+[2026-12-05 07:10:05 UTC][INFO] Saved raw chunk RDS to cran_m0_c5/cran_part.rds
+[2026-12-05 07:10:05 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m0_c5/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m1-c1 ---
+[2026-12-05 06:47:41 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=1..4 of 20, modes=1, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:41 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:41 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:41 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:55:42 UTC][INFO] conus_precip_block rep 1/20 (seed=20266299) | GpGp CRPS=0.3455 YCov95=0.977 (58.9s) | LK CRPS=0.3535 YCov95=0.983 tau=0.784 lam=0.2303 (420.9s)
+[2026-12-05 07:04:09 UTC][INFO] conus_precip_block rep 2/20 (seed=20266300) | GpGp CRPS=0.3546 YCov95=0.974 (63.3s) | LK CRPS=0.4680 YCov95=0.956 tau=0.774 lam=0.1917 (441.9s)
+[2026-12-05 07:12:14 UTC][INFO] conus_precip_block rep 3/20 (seed=20266301) | GpGp CRPS=0.3573 YCov95=0.972 (67.6s) | LK CRPS=0.3453 YCov95=0.971 tau=0.771 lam=0.2915 (415.1s)
+[2026-12-05 07:20:22 UTC][INFO] conus_precip_block rep 4/20 (seed=20266302) | GpGp CRPS=0.4374 YCov95=0.980 (61.9s) | LK CRPS=0.5127 YCov95=0.981 tau=0.698 lam=0.2131 (424.5s)
+[2026-12-05 07:20:22 UTC][INFO] Saved raw chunk RDS to cran_m1_c1/cran_part.rds
+[2026-12-05 07:20:22 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m1_c1/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m1-c2 ---
+[2026-12-05 06:47:41 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=5..8 of 20, modes=1, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:41 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:41 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:41 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:56:01 UTC][INFO] conus_precip_block rep 5/20 (seed=20266303) | GpGp CRPS=0.3608 YCov95=0.980 (62.6s) | LK CRPS=0.3390 YCov95=0.977 tau=0.740 lam=0.196 (435.0s)
+[2026-12-05 07:04:32 UTC][INFO] conus_precip_block rep 6/20 (seed=20266304) | GpGp CRPS=0.3713 YCov95=0.976 (60.1s) | LK CRPS=0.3711 YCov95=0.977 tau=0.780 lam=0.2001 (449.4s)
+[2026-12-05 07:13:00 UTC][INFO] conus_precip_block rep 7/20 (seed=20266305) | GpGp CRPS=0.3352 YCov95=0.983 (62.7s) | LK CRPS=0.3440 YCov95=0.980 tau=0.775 lam=0.2053 (443.4s)
+[2026-12-05 07:21:24 UTC][INFO] conus_precip_block rep 8/20 (seed=20266306) | GpGp CRPS=0.3414 YCov95=0.984 (62.2s) | LK CRPS=0.3605 YCov95=0.985 tau=0.773 lam=0.2208 (440.2s)
+[2026-12-05 07:21:24 UTC][INFO] Saved raw chunk RDS to cran_m1_c2/cran_part.rds
+[2026-12-05 07:21:24 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m1_c2/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m1-c3 ---
+[2026-12-05 06:47:44 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=9..12 of 20, modes=1, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:44 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:44 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:44 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:54:47 UTC][INFO] conus_precip_block rep 9/20 (seed=20266307) | GpGp CRPS=0.3753 YCov95=0.974 (56.0s) | LK CRPS=0.3985 YCov95=0.977 tau=0.755 lam=0.1305 (365.8s)
+[2026-12-05 07:02:06 UTC][INFO] conus_precip_block rep 10/20 (seed=20266308) | GpGp CRPS=0.3516 YCov95=0.981 (62.7s) | LK CRPS=0.3505 YCov95=0.984 tau=0.804 lam=0.2446 (375.5s)
+[2026-12-05 07:09:11 UTC][INFO] conus_precip_block rep 11/20 (seed=20266309) | GpGp CRPS=0.3646 YCov95=0.973 (55.6s) | LK CRPS=0.4616 YCov95=0.955 tau=0.775 lam=0.2381 (368.1s)
+[2026-12-05 07:16:47 UTC][INFO] conus_precip_block rep 12/20 (seed=20266310) | GpGp CRPS=0.3688 YCov95=0.983 (81.7s) | LK CRPS=0.3616 YCov95=0.979 tau=0.774 lam=0.1945 (373.3s)
+[2026-12-05 07:16:47 UTC][INFO] Saved raw chunk RDS to cran_m1_c3/cran_part.rds
+[2026-12-05 07:16:47 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m1_c3/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m1-c4 ---
+[2026-12-05 06:47:44 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=13..16 of 20, modes=1, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:44 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:44 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:44 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:55:40 UTC][INFO] conus_precip_block rep 13/20 (seed=20266311) | GpGp CRPS=0.3403 YCov95=0.974 (70.8s) | LK CRPS=0.3382 YCov95=0.976 tau=0.728 lam=0.2327 (403.6s)
+[2026-12-05 07:03:43 UTC][INFO] conus_precip_block rep 14/20 (seed=20266312) | GpGp CRPS=0.3874 YCov95=0.968 (83.6s) | LK CRPS=0.3807 YCov95=0.970 tau=0.759 lam=0.1988 (398.2s)
+[2026-12-05 07:11:38 UTC][INFO] conus_precip_block rep 15/20 (seed=20266313) | GpGp CRPS=0.3469 YCov95=0.971 (68.6s) | LK CRPS=0.3543 YCov95=0.965 tau=0.748 lam=0.192 (404.9s)
+[2026-12-05 07:19:48 UTC][INFO] conus_precip_block rep 16/20 (seed=20266314) | GpGp CRPS=0.3534 YCov95=0.977 (76.3s) | LK CRPS=0.3507 YCov95=0.979 tau=0.761 lam=0.1946 (411.4s)
+[2026-12-05 07:19:48 UTC][INFO] Saved raw chunk RDS to cran_m1_c4/cran_part.rds
+[2026-12-05 07:19:48 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m1_c4/round2_conus_cran.csv
+
+--- PART LOG: sec5-cran-m1-c5 ---
+[2026-12-05 06:47:41 UTC][INFO] === CRAN Synthetic CONUS Nonstationary Benchmark (n=10000, n_test=2000, reps=17..20 of 20, modes=1, B=199, data_source=exact_cpp_export:conus_cpp_datasets) ===
+[2026-12-05 06:47:41 UTC][INFO] GpGp version: 1.0.0 | covfun='matern_isotropic', m_seq=c(10,30), m_sim=30
+[2026-12-05 06:47:41 UTC][INFO] LatticeKrig version: 9.4.1 | nlevel=3, NC=16, a.wght=4.5, M=199, per-replicate LKrig.sim.conditional seed + RNG reset
+[2026-12-05 06:47:41 UTC][INFO] R version: R version 4.6.2 (2026-10-29) | CPU cores: 2
+[2026-12-05 06:55:35 UTC][INFO] conus_precip_block rep 17/20 (seed=20266315) | GpGp CRPS=0.3755 YCov95=0.980 (57.8s) | LK CRPS=0.3761 YCov95=0.977 tau=0.787 lam=0.1632 (415.1s)
+[2026-12-05 07:03:37 UTC][INFO] conus_precip_block rep 18/20 (seed=20266316) | GpGp CRPS=0.3573 YCov95=0.970 (64.9s) | LK CRPS=0.4312 YCov95=0.963 tau=0.757 lam=0.1716 (415.3s)
+[2026-12-05 07:11:59 UTC][INFO] conus_precip_block rep 19/20 (seed=20266317) | GpGp CRPS=0.4133 YCov95=0.978 (84.3s) | LK CRPS=0.5309 YCov95=0.978 tau=0.761 lam=0.1437 (415.9s)
+[2026-12-05 07:20:02 UTC][INFO] conus_precip_block rep 20/20 (seed=20266318) | GpGp CRPS=0.3403 YCov95=0.977 (57.8s) | LK CRPS=0.3431 YCov95=0.977 tau=0.713 lam=0.1585 (423.6s)
+[2026-12-05 07:20:02 UTC][INFO] Saved raw chunk RDS to cran_m1_c5/cran_part.rds
+[2026-12-05 07:20:02 UTC][INFO] Wrote CRAN synthetic CONUS summary to cran_m1_c5/round2_conus_cran.csv 

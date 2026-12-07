@@ -1,0 +1,5 @@
+suite,R,avg_leaves,sd_leaves,root_cut_mae,root_correct_dim_pct,cliff_p_lt_001_cnt,cliff_s_gt_05_cnt,cliff_s_gt_08_cnt,n_root_evals,center_cliff_s_gt_05_cnt,n_center_evals
+sharp_jump,500,5.0180,0.9877,0.0043,100.00,470,479,456,500,479,495
+smooth_nonstationary,500,5.3760,1.0737,0.0549,99.80,7,16,4,500,8,308
+extreme_right_tail,500,4.2860,0.9931,0.0052,99.80,464,471,448,500,471,490
+multi_regime_cov,500,5.0780,0.8772,0.0085,39.60,334,369,286,500,138,193

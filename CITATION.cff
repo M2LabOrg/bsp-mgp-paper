@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite the paper (preferred citation). The R package has its own record."
+type: software
+title: "Code, data and results for: Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Environmental Fields"
+abstract: >-
+  Paper sources, simulation engine, Section 5 analysis scripts, figure scripts
+  and result files for the SB-BPP paper, together with a snapshot of the R
+  package bspmgp v0.4.0 used in the paper.
+authors:
+  - family-names: Mesquita
+    given-names: "Michel d. S."
+    orcid: "https://orcid.org/0000-0002-4556-5414"
+    email: michel@m2lab.org
+    affiliation: "M2Lab Centre for Statistics and Data Science Research"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/M2LabOrg/bsp-mgp-paper"
+url: "https://github.com/M2LabOrg/bsp-mgp-paper"
+keywords:
+  - spatial block bootstrap
+  - nonstationary spatial statistics
+  - non-Gaussian environmental fields
+  - empirical Bayes partitioning
+  - Vecchia approximation
+  - extreme precipitation
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Mesquita
+      given-names: "Michel d. S."
+      orcid: "https://orcid.org/0000-0002-4556-5414"
+  title: "Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Environmental Fields"
+  journal: "arXiv preprint"
+  year: 2026
+  notes: "arXiv:[ARXIV_ID]"
+references:
+  - type: software
+    authors:
+      - family-names: Mesquita
+        given-names: "Michel d. S."
+        orcid: "https://orcid.org/0000-0002-4556-5414"
+    title: "bspmgp: Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Fields"
+    version: 0.4.0
+    license: MIT
+    repository-code: "https://github.com/M2LabOrg/bspmgp"
+    notes: "Zenodo DOI: 10.5281/zenodo.24948044"
+    doi: "10.5281/zenodo.24948044"

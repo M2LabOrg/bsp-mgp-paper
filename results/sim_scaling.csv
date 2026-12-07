@@ -1,0 +1,21 @@
+n,R,method,loo_mode,avg_leaves,fit_ms,fit_ms_MCSE,predict_ms,predict_ms_MCSE,total_ms,total_ms_MCSE,cpu_model,omp_threads
+1600,10,SB-BPP (Proposed),capped_1200,3.00,74.07,0.61,36.98,0.38,111.05,0.73,"AMD EPYC 9V74 80-Core Processor",2
+1600,10,SB-BPP (Proposed),uncapped_nr,3.00,74.30,0.84,36.59,0.26,110.89,0.82,"AMD EPYC 9V74 80-Core Processor",2
+1600,10,Hard-Partition Gaussian NNGP,none,3.00,59.73,0.79,11.04,0.15,70.77,0.87,"AMD EPYC 9V74 80-Core Processor",2
+1600,10,Global Stationary NNGP,none,1.00,22.22,0.06,10.90,0.03,33.12,0.07,"AMD EPYC 9V74 80-Core Processor",2
+3200,10,SB-BPP (Proposed),capped_1200,3.30,95.42,2.98,42.35,0.68,137.77,3.53,"AMD EPYC 9V74 80-Core Processor",2
+3200,10,SB-BPP (Proposed),uncapped_nr,3.30,98.34,3.00,43.06,0.61,141.40,3.52,"AMD EPYC 9V74 80-Core Processor",2
+3200,10,Hard-Partition Gaussian NNGP,none,3.30,74.94,0.91,11.26,0.24,86.19,1.04,"AMD EPYC 9V74 80-Core Processor",2
+3200,10,Global Stationary NNGP,none,1.00,22.83,0.05,10.94,0.03,33.77,0.07,"AMD EPYC 9V74 80-Core Processor",2
+6400,10,SB-BPP (Proposed),capped_1200,3.60,117.07,4.42,43.69,0.83,160.76,5.15,"AMD EPYC 9V74 80-Core Processor",2
+6400,10,SB-BPP (Proposed),uncapped_nr,3.60,138.95,4.40,51.99,0.67,190.95,4.90,"AMD EPYC 9V74 80-Core Processor",2
+6400,10,Hard-Partition Gaussian NNGP,none,3.60,92.48,1.80,11.13,0.06,103.61,1.81,"AMD EPYC 9V74 80-Core Processor",2
+6400,10,Global Stationary NNGP,none,1.00,24.15,0.06,11.25,0.16,35.40,0.18,"AMD EPYC 9V74 80-Core Processor",2
+12800,10,SB-BPP (Proposed),capped_1200,4.20,155.42,6.80,43.63,0.81,199.05,7.37,"AMD EPYC 9V74 80-Core Processor",2
+12800,10,SB-BPP (Proposed),uncapped_nr,4.20,214.45,6.86,62.13,0.76,276.58,7.41,"AMD EPYC 9V74 80-Core Processor",2
+12800,10,Hard-Partition Gaussian NNGP,none,4.20,122.31,2.76,11.38,0.07,133.69,2.77,"AMD EPYC 9V74 80-Core Processor",2
+12800,10,Global Stationary NNGP,none,1.00,26.82,0.03,11.32,0.08,38.14,0.10,"AMD EPYC 9V74 80-Core Processor",2
+25000,10,SB-BPP (Proposed),capped_1200,4.00,206.04,7.69,45.46,1.87,251.51,8.74,"AMD EPYC 9V74 80-Core Processor",2
+25000,10,SB-BPP (Proposed),uncapped_nr,4.00,362.26,11.81,74.86,0.95,437.13,12.65,"AMD EPYC 9V74 80-Core Processor",2
+25000,10,Hard-Partition Gaussian NNGP,none,4.00,171.71,5.29,11.87,0.05,183.58,5.26,"AMD EPYC 9V74 80-Core Processor",2
+25000,10,Global Stationary NNGP,none,1.00,32.39,0.09,11.62,0.07,44.01,0.15,"AMD EPYC 9V74 80-Core Processor",2

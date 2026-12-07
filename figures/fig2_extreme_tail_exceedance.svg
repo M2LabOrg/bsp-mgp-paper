@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="400" viewBox="0 0 1140 400" font-family="Helvetica, Arial, Liberation Sans, DejaVu Sans, sans-serif">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="172" y="32" font-size="13" font-weight="bold" fill="#1A1A1A">(a)</text>
+<text x="196" y="32" font-size="12" font-weight="600" fill="#1A1A1A">Suite 3: Heavy Right-Tail Asymmetric Miscoverage</text>
+<circle cx="178" cy="56" r="4.3" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.9"/>
+<text x="187" y="59.5" font-size="9.8" fill="#1A1A1A">Lower 2.5%</text>
+<circle cx="264" cy="56" r="4.6" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="273" y="59.5" font-size="9.8" fill="#1A1A1A">Upper 2.5%</text>
+<line x1="350" y1="56" x2="368" y2="56" stroke="#1A1A1A" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="373" y="59.5" font-size="9.8" fill="#1A1A1A">Nominal 2.5%</text>
+<text x="480" y="72" font-size="9.5" font-weight="600" fill="#555555">Pinb99 / YWink95</text>
+<rect x="172" y="82" width="410" height="40.0" fill="#EFF6FB"/>
+<rect x="277.5" y="82" width="52.7" height="240" fill="#EAF4EE"/>
+<line x1="172.0" y1="82" x2="172.0" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="172.0" y1="322" x2="172.0" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="172.0" y="338" text-anchor="middle" font-size="10" fill="#555555">0%</text>
+<line x1="224.7" y1="82" x2="224.7" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="224.7" y1="322" x2="224.7" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="224.7" y="338" text-anchor="middle" font-size="10" fill="#555555">1%</text>
+<line x1="277.5" y1="82" x2="277.5" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="277.5" y1="322" x2="277.5" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="277.5" y="338" text-anchor="middle" font-size="10" fill="#555555">2%</text>
+<line x1="330.2" y1="82" x2="330.2" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="330.2" y1="322" x2="330.2" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="330.2" y="338" text-anchor="middle" font-size="10" fill="#555555">3%</text>
+<line x1="382.9" y1="82" x2="382.9" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="382.9" y1="322" x2="382.9" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="382.9" y="338" text-anchor="middle" font-size="10" fill="#555555">4%</text>
+<line x1="435.6" y1="82" x2="435.6" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="435.6" y1="322" x2="435.6" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="435.6" y="338" text-anchor="middle" font-size="10" fill="#555555">5%</text>
+<line x1="303.8" y1="82" x2="303.8" y2="322" stroke="#1A1A1A" stroke-width="1.2" stroke-dasharray="4,3"/>
+<line x1="172" y1="82" x2="172" y2="322" stroke="#1A1A1A" stroke-width="1.0"/>
+<line x1="172" y1="322" x2="462" y2="322" stroke="#1A1A1A" stroke-width="1.0"/>
+<line x1="172" y1="102.0" x2="462" y2="102.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<text x="162" y="105.5" text-anchor="end" font-size="10.5" font-weight="bold" fill="#0072B2">SB-BPP (Proposed)</text>
+<line x1="275.6" y1="102.0" x2="301.7" y2="102.0" stroke="#0072B2" stroke-width="2.4"/>
+<circle cx="275.6" cy="102.0" r="4.5" fill="#FFFFFF" stroke="#0072B2" stroke-width="2.0"/>
+<circle cx="301.7" cy="102.0" r="4.8" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="480" y="105.5" font-size="9.8" font-weight="bold" fill="#0072B2">0.0507 / 4.93</text>
+<line x1="172" y1="142.0" x2="462" y2="142.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<text x="162" y="145.5" text-anchor="end" font-size="10.5" font-weight="normal" fill="#1A1A1A">i.i.d.-Bagged Ablation</text>
+<line x1="286.2" y1="142.0" x2="302.7" y2="142.0" stroke="#E69F00" stroke-width="1.8"/>
+<circle cx="286.2" cy="142.0" r="4.5" fill="#FFFFFF" stroke="#E69F00" stroke-width="2.0"/>
+<circle cx="302.7" cy="142.0" r="4.8" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="480" y="145.5" font-size="9.8" font-weight="normal" fill="#1A1A1A">0.0505 / 4.92</text>
+<line x1="172" y1="182.0" x2="462" y2="182.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<text x="162" y="185.5" text-anchor="end" font-size="10.5" font-weight="normal" fill="#1A1A1A">True Oracle GP</text>
+<line x1="178.2" y1="182.0" x2="376.4" y2="182.0" stroke="#4D4D4D" stroke-width="1.8"/>
+<circle cx="178.2" cy="182.0" r="4.5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="2.0"/>
+<circle cx="376.4" cy="182.0" r="4.8" fill="#4D4D4D" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="480" y="185.5" font-size="9.8" font-weight="normal" fill="#1A1A1A">0.0554 / 5.23</text>
+<line x1="172" y1="222.0" x2="462" y2="222.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<text x="162" y="225.5" text-anchor="end" font-size="10.5" font-weight="normal" fill="#1A1A1A">Hard-Partition NNGP</text>
+<line x1="189.2" y1="222.0" x2="395.4" y2="222.0" stroke="#D55E00" stroke-width="1.8"/>
+<circle cx="189.2" cy="222.0" r="4.5" fill="#FFFFFF" stroke="#D55E00" stroke-width="2.0"/>
+<circle cx="395.4" cy="222.0" r="4.8" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="480" y="225.5" font-size="9.8" font-weight="normal" fill="#1A1A1A">0.0576 / 5.36</text>
+<line x1="172" y1="262.0" x2="462" y2="262.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<text x="162" y="265.5" text-anchor="end" font-size="10.5" font-weight="normal" fill="#1A1A1A">Cell-Wise YJ NNGP</text>
+<line x1="222.6" y1="262.0" x2="407.9" y2="262.0" stroke="#009E73" stroke-width="1.8"/>
+<circle cx="222.6" cy="262.0" r="4.5" fill="#FFFFFF" stroke="#009E73" stroke-width="2.0"/>
+<circle cx="407.9" cy="262.0" r="4.8" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="480" y="265.5" font-size="9.8" font-weight="normal" fill="#1A1A1A">0.0585 / 5.12</text>
+<line x1="172" y1="302.0" x2="462" y2="302.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<text x="162" y="305.5" text-anchor="end" font-size="10.5" font-weight="normal" fill="#1A1A1A">Global Stationary NNGP</text>
+<line x1="212.5" y1="302.0" x2="369.9" y2="302.0" stroke="#CC79A7" stroke-width="1.8"/>
+<circle cx="212.5" cy="302.0" r="4.5" fill="#FFFFFF" stroke="#CC79A7" stroke-width="2.0"/>
+<circle cx="369.9" cy="302.0" r="4.8" fill="#CC79A7" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="480" y="305.5" font-size="9.8" font-weight="normal" fill="#1A1A1A">0.0567 / 5.56</text>
+<text x="317.0" y="358" text-anchor="middle" font-size="10.8" fill="#1A1A1A">Tail miscoverage rate (%, nominal 2.5% each)</text>
+<text x="665" y="32" font-size="13" font-weight="bold" fill="#1A1A1A">(b)</text>
+<text x="689" y="32" font-size="12" font-weight="600" fill="#1A1A1A">Prop. 3.1 Mixed-Domain Density Collapse (L/&#8467; = 6.0)</text>
+<line x1="665" y1="56" x2="687" y2="56" stroke="#0072B2" stroke-width="2.2"/>
+<circle cx="676" cy="56" r="4.0" fill="#0072B2"/>
+<text x="693" y="59.5" font-size="10" fill="#1A1A1A">SB-BPP (Proposed)</text>
+<line x1="800" y1="56" x2="822" y2="56" stroke="#E69F00" stroke-width="2.2" stroke-dasharray="5,3"/>
+<rect x="807.20" y="52.20" width="7.60" height="7.60" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.8"/>
+<text x="828" y="59.5" font-size="10" fill="#1A1A1A">i.i.d.-Bagged</text>
+<text x="911" y="59.5" font-size="9.5" fill="#555555">Solid: Gauss | Dash: t&#8326;</text>
+<line x1="665" y1="322.0" x2="990" y2="322.0" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="322.0" x2="665" y2="322.0" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="325.5" text-anchor="end" font-size="10" fill="#555555">30%</text>
+<line x1="665" y1="287.7" x2="990" y2="287.7" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="287.7" x2="665" y2="287.7" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="291.2" text-anchor="end" font-size="10" fill="#555555">40%</text>
+<line x1="665" y1="253.4" x2="990" y2="253.4" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="253.4" x2="665" y2="253.4" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="256.9" text-anchor="end" font-size="10" fill="#555555">50%</text>
+<line x1="665" y1="219.1" x2="990" y2="219.1" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="219.1" x2="665" y2="219.1" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="222.6" text-anchor="end" font-size="10" fill="#555555">60%</text>
+<line x1="665" y1="184.9" x2="990" y2="184.9" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="184.9" x2="665" y2="184.9" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="188.4" text-anchor="end" font-size="10" fill="#555555">70%</text>
+<line x1="665" y1="150.6" x2="990" y2="150.6" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="150.6" x2="665" y2="150.6" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="154.1" text-anchor="end" font-size="10" fill="#555555">80%</text>
+<line x1="665" y1="116.3" x2="990" y2="116.3" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="116.3" x2="665" y2="116.3" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="119.8" text-anchor="end" font-size="10" fill="#555555">90%</text>
+<line x1="665" y1="82.0" x2="990" y2="82.0" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="661" y1="82.0" x2="665" y2="82.0" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="657" y="85.5" text-anchor="end" font-size="10" fill="#555555">100%</text>
+<line x1="702.1" y1="82" x2="702.1" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="702.1" y1="322" x2="702.1" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="702.1" y="338" text-anchor="middle" font-size="10" fill="#555555">800</text>
+<line x1="826.1" y1="82" x2="826.1" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="826.1" y1="322" x2="826.1" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="826.1" y="338" text-anchor="middle" font-size="10" fill="#555555">1,600</text>
+<line x1="950.1" y1="82" x2="950.1" y2="322" stroke="#E5E7EB" stroke-width="0.7"/>
+<line x1="950.1" y1="322" x2="950.1" y2="326" stroke="#1A1A1A" stroke-width="0.9"/>
+<text x="950.1" y="338" text-anchor="middle" font-size="10" fill="#555555">3,200</text>
+<line x1="665" y1="99.1" x2="990" y2="99.1" stroke="#1A1A1A" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="671" y="94.1" font-size="9.5" fill="#1A1A1A">Nominal 95%</text>
+<line x1="665" y1="82" x2="665" y2="322" stroke="#1A1A1A" stroke-width="1.0"/>
+<line x1="665" y1="322" x2="990" y2="322" stroke="#1A1A1A" stroke-width="1.0"/>
+<polyline fill="none" stroke="#0072B2" stroke-width="2.1" points="697.1,103.3 821.1,115.6 945.1,117.7"/>
+<line x1="697.1" y1="110.5" x2="697.1" y2="96.0" stroke="#0072B2" stroke-width="1.4"/>
+<circle cx="697.1" cy="103.3" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<line x1="821.1" y1="124.5" x2="821.1" y2="106.7" stroke="#0072B2" stroke-width="1.4"/>
+<circle cx="821.1" cy="115.6" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<line x1="945.1" y1="126.8" x2="945.1" y2="108.5" stroke="#0072B2" stroke-width="1.4"/>
+<circle cx="945.1" cy="117.7" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="964.1" y="111.7" font-size="9.5" font-weight="600" fill="#0072B2">SB-BPP (Gauss) (89.6%)</text>
+<polyline fill="none" stroke="#0072B2" stroke-width="2.1" stroke-dasharray="4,3" points="707.1,105.3 831.1,114.9 955.1,123.1"/>
+<line x1="707.1" y1="112.9" x2="707.1" y2="97.7" stroke="#0072B2" stroke-width="1.4"/>
+<circle cx="707.1" cy="105.3" r="4.2" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.8"/>
+<line x1="831.1" y1="123.8" x2="831.1" y2="106.1" stroke="#0072B2" stroke-width="1.4"/>
+<circle cx="831.1" cy="114.9" r="4.2" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.8"/>
+<line x1="955.1" y1="132.9" x2="955.1" y2="113.4" stroke="#0072B2" stroke-width="1.4"/>
+<circle cx="955.1" cy="123.1" r="4.2" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.8"/>
+<text x="964.1" y="132.1" font-size="9.5" font-weight="600" fill="#0072B2">SB-BPP (t6) (88.0%)</text>
+<polyline fill="none" stroke="#E69F00" stroke-width="2.1" points="697.1,197.2 821.1,239.0 945.1,297.3"/>
+<line x1="697.1" y1="211.4" x2="697.1" y2="183.0" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="693.14" y="193.20" width="8.00" height="8.00" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<line x1="821.1" y1="254.0" x2="821.1" y2="224.0" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="817.11" y="235.03" width="8.00" height="8.00" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<line x1="945.1" y1="311.9" x2="945.1" y2="282.8" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="941.09" y="293.31" width="8.00" height="8.00" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<text x="964.1" y="307.3" font-size="9.5" font-weight="600" fill="#E69F00">i.i.d. (Gauss) (37.2%)</text>
+<polyline fill="none" stroke="#E69F00" stroke-width="2.1" stroke-dasharray="4,3" points="707.1,191.0 831.1,248.6 955.1,280.9"/>
+<line x1="707.1" y1="205.0" x2="707.1" y2="177.0" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="703.34" y="187.23" width="7.60" height="7.60" fill="#FFFFFF" stroke="#E69F00" stroke-width="1.8"/>
+<line x1="831.1" y1="263.7" x2="831.1" y2="233.6" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="827.31" y="244.83" width="7.60" height="7.60" fill="#FFFFFF" stroke="#E69F00" stroke-width="1.8"/>
+<line x1="955.1" y1="295.7" x2="955.1" y2="266.0" stroke="#E69F00" stroke-width="1.4"/>
+<rect x="951.29" y="277.06" width="7.60" height="7.60" fill="#FFFFFF" stroke="#E69F00" stroke-width="1.8"/>
+<text x="964.1" y="273.9" font-size="9.5" font-weight="600" fill="#E69F00">i.i.d. (t6) (42.0%)</text>
+<text x="827.5" y="358" text-anchor="middle" font-size="10.8" fill="#1A1A1A">Sample size n (infill density increases left to right)</text>
+<text x="621" y="202.0" text-anchor="middle" font-size="10.8" fill="#1A1A1A" transform="rotate(-90 621,202.0)">Target &#956;&#772; 95% coverage (%)</text>
+</svg>

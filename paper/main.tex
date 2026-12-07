@@ -1,0 +1,1095 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=1.8em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{assumption}{Assumption}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\SD}{\operatorname{SD}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{Vol}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\range}{\operatorname{range}}
+\newcommand{\RSS}{\mathrm{RSS}}
+\newcommand{\NIG}{\mathrm{NIG}}
+\newcommand{\LRV}{\mathrm{LRV}}
+\newcommand{\LOO}{\mathrm{LOO}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Cat}{\mathrm{Categorical}}
+\newcommand{\IG}{\mathrm{IG}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\pto}{\xrightarrow{p}}
+\newcommand{\dto}{\xrightarrow{d}}
+
+\title{\textbf{Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Environmental Fields}}
+
+\author{
+  Michel d.~S.~Mesquita\thanks{ORCID: \url{https://orcid.org/0000-0002-4556-5414}. Correspondence: \texttt{michel@m2lab.org}.} \\
+  \small M2Lab Centre for Statistics and Data Science Research
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Scalable uncertainty quantification for nonstationary environmental fields with abrupt cliffs and heavy tails remains challenging without MCMC or Gaussianity. We introduce Spatial-Block Bagged Predictive Posteriors (SB-BPP), an MCMC-free predictive-Bayesian framework coupling three stages. Stage~(i) partitions domains via conjugate Normal-Inverse-Gamma Spatial Greedy Empirical Bayes and applies a smooth-controlled \v{S}id\'ak cluster-robust test to shrink cliff halos while retaining $C^2$ quintic blending across smooth seams. Stage~(ii) pairs a coarse Wendland-$C^2$ basis with local Mat\'ern-$3/2$ sequential Vecchia prediction and block-weighted leave-one-out innovations. Stage~(iii) applies exponential spatial-block bagging with finite-block scaling and comonotonic seam coupling. Under mixed-domain asymptotics, we establish partition recovery, cliff-versus-seam consistency (partial power under $G \le 8$ clustering), pointwise tail calibration, coarse-trend linear calibration under a score central limit condition (Assumption~8) with a regional variance identity, and unbagged or i.i.d.\ collapse. Across 500-replicate benchmarks, 10{,}000-site CONUS runs, and 10-replicate scaling runs ($0.252\,\mathrm{s}$ capped, $0.437\,\mathrm{s}$ uncapped at $n=25{,}000$), SB-BPP attains $93.0\%$ block-CV areal coverage (versus $80.3\%$ random holdout). On 104{,}585 NOAA GHCN anomalies (18 HUC-2 basins, 5 CV bands, 100\,km buffers), base-R \texttt{bspmgp} cuts random-holdout PIT MAD to $0.0025$ (versus $0.0264$--$0.0433$). It runs $7.5\times$--$8.4\times$ faster than \texttt{GpGp} and $18.5\times$--$19.4\times$ faster than \texttt{LatticeKrig}, ahead of \texttt{LatticeKrig} on random holdout; in block CV, \texttt{GpGp} leads accuracy and Winkler, with one coastal fold where SB-BPP covers $17.9\%$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Spatial block bootstrap; nonstationary spatial statistics; non-Gaussian environmental fields; empirical Bayes partitioning; Vecchia approximation; extreme precipitation.
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+Environmental fields routinely violate the classical geostatistical assumptions of global second-order stationarity and marginal Gaussianity \citep{stein1999interpolation,paciorek2006spatial,heaton2019case}. In continental precipitation, wind, and hydrological monitoring, abrupt topographic or atmospheric barriers, such as mountain rain shadows, coastal moisture fronts, and convective dry-lines, produce sharp regime discontinuities alongside smoothly varying spatial dependence ranges, local elevation gradients, and strongly right-skewed, heavy-tailed extremes. Established spatial frameworks address large nonstationary fields through latent Gaussian Markov random fields \citep{rue2009approximate}, multiresolution basis expansions \citep{nychka2015latticekrig}, treed or piecewise Gaussian processes \citep{kim2005analyzing,gramacy2008bayesian}, nearest-neighbor Gaussian processes \citep[NNGPs;][]{datta2016hierarchical}, and general Vecchia approximations \citep{vecchia1988estimation,guinness2018permutation,katzfuss2021general}. When combined with non-Gaussian likelihoods or spatially varying parameters, however, full Bayesian inference typically requires long MCMC chains that mix slowly across regime boundaries and remain sensitive to parametric tail misspecification.
+
+Predictive Bayesian inference offers an MCMC-free alternative by recasting posterior uncertainty as predictive imputation of unobserved data. \citet{fong2023martingale} formalized martingale posteriors via sequences of one-step-ahead predictive updates, while weighted-likelihood and loss-likelihood bootstraps \citep{newton1994approximate,lyddon2019general} provide parallelizable resampling approximations under misspecification, and model-free spatial conformal methods \citep{mao2024valid} target valid finite-sample prediction sets. Several 2026 preprints have extended both predictive Bayes and scalable non-Gaussian spatial modeling:
+\begin{enumerate}[leftmargin=1.5em]
+\item \citet{agnoletto2026rls} formulate martingale posteriors for regression via forward Sherman--Morrison recursive least squares (RLS) updates driven by leave-one-out (LOO) residuals.
+\item \citet{wang2026bagged} demonstrate that martingale credible sets can under-cover when predictive updates are not carefully tuned, proposing bagged martingale posteriors with unit-rate exponential multipliers to restore frequentist sandwich calibration in i.i.d.\ settings.
+\item \citet{sha2026geb} introduce Greedy Empirical Bayes (GEB) partitioning via closed-form conjugate marginal likelihoods for adaptive density estimation.
+\item \citet{wiemann2026sparse} develop scalable sparse autoregressive variational inference (VI) using amortized normalizing-flow conditionals mirroring Vecchia neighbor sets. \citet{fu2026nnngp} construct nearest-neighbor non-Gaussian processes (NNnGPs) via nonlinear Gaussian-process conditional mean functions inside the Vecchia DAG rather than marginal warping. \citet{johnson2026laplace} build Laplace approximations to hyperparameter posteriors for Bayesian transport maps \citep{katzfuss2024scalable}, and \citet{rooijakkers2026mpcp} extend martingale posteriors to Cox point processes.
+\end{enumerate}
+
+Applying existing predictive-Bayes or stationary spatial procedures directly to large nonstationary environmental fields encounters three structural bottlenecks. First, global basis models \citep{paciorek2006spatial,nychka2015latticekrig,heaton2019case} cannot resolve localized discontinuities or spatially shifting covariance ranges, collapsing in both pointwise and regional accuracy when distinct regimes are pooled. Second, naive i.i.d.\ observation reweighting ignores spatial autocorrelation, causing posterior intervals for regional means and spatially structured covariate slopes to collapse by the spatial correlation inflation factor as sampling density increases (Figure~\ref{fig:extreme_tail}b, Proposition~\ref{prop:bagging_failure}). Third, multiresolution stationary GMRFs such as \texttt{LatticeKrig} \citep{nychka2015latticekrig} model smooth multi-scale covariance on fixed lattices but assume Gaussian innovations and global stationarity. In contrast, hard tree partitions introduce artificial seam variance along smooth transitions where no physical cliff exists (Figure~\ref{fig:halo_scaling}a), and site-independent kriging draws under-cover regional averages across $n_{\mathrm{test}}$ query locations by shrinking variance like $n_{\mathrm{test}}^{-1}$.
+
+To overcome these three bottlenecks without MCMC, we propose \textbf{Spatial-Block Bagged Predictive Posteriors (SB-BPP)}, implemented in our base-R package \texttt{bspmgp}~v0.4.0, which depends only on base R (\texttt{stats}). The methodology integrates three coupled stages:
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Partitioning and smooth-controlled boundary scoring:} Stage~1 adapts Spatial GEB \citep{sha2026geb} to two-dimensional regression and evaluates each accepted split with a smooth-controlled \v{S}id\'ak Bester--Conley--Hansen \citep[BCH;][]{bester2011inference} cluster-robust discontinuity score $s_{\mathrm{cliff}} \in (0, 1)$. This score shrinks the halo bandwidth continuously across physical cliffs while preserving twice continuously differentiable ($C^2$) quintic Hermite overlap across continuous transitions.
+\item \emph{Orthogonalized two-scale local modeling:} Stage~2 pairs a coarse Wendland-$C^2$ \citep{wendland1995piecewise} plus covariate ridge basis with a local Mat\'ern-$3/2$ Vecchia/NNGP residual layer and block-weighted empirical LOO standardized innovations, capturing right-tail skew without parametric power transforms.
+\item \emph{Spatial-block bagging and joint sequential prediction:} Stage~3 replaces forward RLS completion ($T_{\mathrm{mgp}} = 0$ default, eliminating variance double-counting) with spatial-block unit-rate exponential Bayesian bootstrap weights \citep{fong2023martingale,lahiri2003resampling,nordman2004optimal,lahiri2006resampling}, finite-block degrees-of-freedom scaling, residual-projected coarse propagation ($v_0$), hybrid sequential Vecchia joint draws, and comonotonic seam coupling.
+\end{enumerate}
+
+Among the seven 2026 preprints cited above, public prototype code accompanies \citet{agnoletto2026rls} (\texttt{BayesianRLS}), \citet{wang2026bagged} (\texttt{bMGP}), \citet{sha2026geb} (\texttt{GEB\_density}), \citet{fu2026nnngp} (\texttt{NNnGP}), \citet{johnson2026laplace} (\texttt{batram}, \texttt{main} branch for transport-map fitting), and \citet{rooijakkers2026mpcp} (\texttt{mpcp}), whereas no public repository was located for \citet{wiemann2026sparse}. Because these prototypes target univariate density estimation, Cox point processes, i.i.d.\ regression, or general variational and transport-map pipelines rather than partitioned two-dimensional non-Gaussian spatial prediction from a single field realization, we do not re-implement or adapt them under their original names in our benchmarks. Instead, Section~\ref{sec:simulations} compares SB-BPP against a True Oracle GP, clean internal ablations (including forward RLS $T_{\mathrm{mgp}} > 0$ mirroring the recursion structure of \citealp{agnoletto2026rls} and i.i.d.\ bagging matching \citealp{wang2026bagged}) across a 500-replicate ADEMP simulation program \citep{morris2019using}, and established CRAN implementations \texttt{GpGp} \citep{guinness2018permutation} and \texttt{LatticeKrig} \citep{nychka2015latticekrig} at $n = 10{,}000$. Meanwhile, Section~\ref{sec:ghcn_protocol} evaluates all five methods across 104{,}585 NOAA GHCN-Daily CONUS precipitation anomalies and all 18 USGS HUC-2 hydrologic basins.
+
+\paragraph{Main Contributions.}
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Methodological:} We formulate the complete $T_{\mathrm{mgp}} = 0$ SB-BPP estimator (Section~\ref{sec:methodology}, Algorithm~\ref{alg:bsp_mgp}), replacing ad-hoc discontinuity snaps with the continuous \v{S}id\'ak BCH score $s_{\mathrm{cliff}}$ and introducing finite-block DOF scaling $c_{\mathrm{df}, r}$, residual-projected ($v_0$) coarse propagation, and hybrid $(m_{\mathrm{tr}} + m_{\mathrm{te}})$-NN sequential Vecchia joint prediction.
+\item \textbf{Theoretical:} Under a mixed-domain asymptotic framework spanning bounded-density (M1) and slowly growing-density (M2) sampling (Section~\ref{sec:theory}), we prove asymptotic partition recovery and cut-rate consistency under continuous M\'oricz chaining alongside explicit asymptotic over-splitting threshold conditions (Theorem~\ref{thm:geb}; noting the conservative Nagaev constant relative to practical BIC-scale penalties). We establish cliff-versus-seam consistency under general non-separable means and sign-changing jumps (Corollary~\ref{cor:cliff}, subject to a practical $G \le 8$ cluster-cap caveat on complex boundaries) and design-averaged empirical LOO tail calibration (Theorem~\ref{thm:mgp_conv}). We also prove asymptotic spatial-block calibration for linear coarse-trend functionals under a score central limit condition (Assumption~\ref{ass:A8}; Theorem~\ref{thm:calibration}) paired with a regional variance decomposition identity (Corollary~\ref{cor:regional}), comonotonic seam bounds (Lemma~\ref{lem:comonotonic}), and explicit density collapse of unbagged and i.i.d.-bagged ablations (Proposition~\ref{prop:bagging_failure}).
+\item \textbf{Empirical:}
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Simulation suites:} Across 500-replicate Goal~1--3 Monte Carlo suites (Figure~\ref{fig:coverage_calibration}), SB-BPP resolves finite-sample covariate under-coverage, prevents mixed-domain collapse, and lowers Suite~2 smooth-seam RMSE by $19.0\%$ relative to \texttt{Hard-Partition Gaussian NNGP} on discovered cuts (noting unpartitioned \texttt{Global Stationary NNGP} is lower than both). On AMD EPYC 9V74 C++17 scaling to $n = 25{,}000$, total runtime is $0.252\,\mathrm{s}$ capped and $0.437\,\mathrm{s}$ uncapped (Figure~\ref{fig:halo_scaling}b).
+\item \emph{CONUS benchmark:} On the 10{,}000-site CONUS benchmark ($R=100$ C++17 runs with CRAN baselines evaluated on the first $20$ of the same data sets, Figure~\ref{fig:conus_application}), SB-BPP outperforms both CRAN baselines (\texttt{GpGp} and \texttt{LatticeKrig}) on \texttt{CRPS} and \texttt{YWinkler95} across both protocols, plus random-holdout \texttt{TailAsym} and \texttt{ArWink} (against \texttt{LatticeKrig}; \texttt{GpGp} latent metrics \texttt{n/a}).
+\item \emph{GHCN accuracy:} On NOAA GHCN-Daily station anomalies ($104{,}595$ random / $104{,}585$ block-CV station-months across 18 USGS WBD HUC-2 basins, Figures~\ref{fig:ghcn_conus}--\ref{fig:ghcn_ca_pit}), SB-BPP achieves $0.0025$ random-holdout PIT MAD ($10.4\times$--$17.0\times$ lower than comparators). It outperforms \texttt{LatticeKrig} in $6/6$ months on random holdout as well as \texttt{GpGp} on random-holdout \texttt{YWinkler95} ($4/6$ months) and \texttt{Pinb99} ($5/6$ months). Across unmonitored 700--1{,}400\,km contiguous easting-band gaps, global \texttt{GpGp} leads on \texttt{CRPS}, \texttt{PtRMSE}, \texttt{YWinkler95}, and band-clipped HUC-2 Winkler. A single Pacific-coast fold produces an SB-BPP under-coverage excursion ($17.9\%$), though SB-BPP avoids the orders-of-magnitude larger Winkler errors of hard-partitioned local comparators.
+\item \emph{GHCN speed:} On NOAA GHCN-Daily, pure base-R \texttt{bspmgp} runs $7.5\times$--$8.4\times$ faster than \texttt{GpGp} and $18.5\times$--$19.4\times$ faster than \texttt{LatticeKrig}.
+\end{itemize}
+\item \textbf{Software and Reproducibility:} We provide \texttt{bspmgp}~v0.4.0 (the package keeps the method's earlier working name; pure base-R, \texttt{Imports: stats} only) with four \texttt{testthat} test suites including automated R-to-C++17 parity checks on a deterministic 2-leaf fixture, GitHub Actions CI (\texttt{R CMD check}, C++ parity, and \texttt{pdflatex}), and a reproducible NOAA GHCN + PRISM-normals CONUS benchmark pipeline.
+\end{enumerate}
+
+% =============================================================================
+\section{Methodology: Spatial-Block Bagged Predictive Posteriors}
+\label{sec:methodology}
+% =============================================================================
+
+Let $\{(s_i, X_{\mathrm{cov}}(s_i), Y_i)\}_{i=1}^n$ denote spatial observations on $\mathcal{D}_n \subset \mathbb{R}^2$ with physical coordinates $s_i$, normalized coordinates $\tilde{s}_i = s_i / A_n \in [0, 1]^2$, bounded covariates $X_{\mathrm{cov}}(s_i) \in \mathbb{R}^{d_{\mathrm{cov}}}$, and scalar response $Y_i = Y(s_i) \in \mathbb{R}$. Under the default specification ($T_{\mathrm{mgp}} = 0$), SB-BPP produces a joint Monte Carlo ensemble $\{f^{(b)}(s_{0,k}), Y^{(b)}(s_{0,k})\}_{b=1}^B$ across arbitrary query locations $s_{0,1:n_{\mathrm{test}}}$ supporting calibrated inference for regression slopes, realized regional averages $\bar{f}(\mathcal{R})$, latent surfaces $f(s_0)$, and non-Gaussian predictive observations $Y(s_0)$.
+
+\subsection{Stage 1: Spatial GEB Partitioning and Smooth-Controlled \v{S}id\'ak BCH Score}
+\label{subsec:stage1_geb}
+
+To isolate distinct geophysical regimes, Stage~1 adapts the Greedy Empirical Bayes tree of \citet{sha2026geb} to two-dimensional spatial regression. For any candidate cell $C \subset \mathcal{D}_n$ of size $n_C$ with axis-aligned bounding box $\mathcal{R}_C = [x_{\min, C}, x_{\max, C}] \times [y_{\min, C}, y_{\max, C}]$, let $u_{i,1}, u_{i,2} \in [-1, 1]$ denote cell-centered standardized coordinates. The local quadratic-plus-covariate design matrix $X_C \in \mathbb{R}^{n_C \times p_{\mathrm{geb}}}$ ($p_{\mathrm{geb}} = 6 + d_{\mathrm{cov}}$) has rows $x_{C,i}^\top = (1, u_{i,1}, u_{i,2}, u_{i,1} u_{i,2}, u_{i,1}^2, u_{i,2}^2, X_{\mathrm{cov}}(s_i)^\top)$. Equipping $\beta \mid \sigma^2 \sim \mathcal{N}(0, \sigma^2 \lambda^{-1} I_{p_{\mathrm{geb}}})$ and $\sigma^2 \sim \IG(a_{\mathrm{ig}}, b_{\mathrm{ig}})$ ($a_{\mathrm{ig}} = b_{\mathrm{ig}} = 1$, $\lambda = 10^{-2}$ default) yields the exact conjugate Normal-Inverse-Gamma (NIG) marginal log-likelihood:
+\begin{equation}
+\label{eq:nig_loglik}
+\ell_{\NIG}(C) = \frac{p_{\mathrm{geb}}}{2}\log\lambda
+- \frac{1}{2}\log\det\!\big(X_C^\top X_C + \lambda I_{p_{\mathrm{geb}}}\big)
++ a_{\mathrm{ig}}\log b_{\mathrm{ig}} - a_{n_C}\log b_{n_C}
++ \log\frac{\Gamma(a_{n_C})}{\Gamma(a_{\mathrm{ig}})} - \frac{n_C}{2}\log(2\pi),
+\end{equation}
+where $a_{n_C} = a_{\mathrm{ig}} + n_C / 2$, $b_{n_C} = b_{\mathrm{ig}} + \frac{1}{2}\RSS_{\mathrm{pen}}(C)$, and $\RSS_{\mathrm{pen}}(C) = y_C^\top y_C - y_C^\top X_C (X_C^\top X_C + \lambda I_{p_{\mathrm{geb}}})^{-1} X_C^\top y_C$.
+
+A split $(d, c)$ dividing $C$ into $C_L(d, c)$ and $C_R(d, c)$ with fractional leaf trimming $n_L, n_R \ge n_{\min} = \max(100, \lfloor 0.05\,n_C \rfloor)$ yields NIG gain $\Delta_{\NIG}(d, c) = \ell_{\NIG}(C_L) + \ell_{\NIG}(C_R) - \ell_{\NIG}(C)$. A two-stage coarse-to-fine search evaluates $Q_n$ empirical quantiles per axis ($Q = 19$ default) followed by $2 J_{\mathrm{fine}}$ local sub-cuts ($J_{\mathrm{fine}} = 5$) around the coarse optimum. A split $(\hat{d}, \hat{c})$ is accepted whenever $\Delta_{\NIG}(\hat{d}, \hat{c}) > \gamma_n$, where $\gamma_n = \frac{1}{2} c_{0,n}(p_{\mathrm{geb}} + 1)\log n_C$ ($c_0 = 1.5$ default) up to depth $d_{\max}$ ($d_{\max} = 3$ default). This yields a fitted binary partition tree $\hat{\mathcal{P}} = \{\hat{C}_1, \dots, \hat{C}_{R_{\mathrm{leaf}}}\}$.
+
+Accepted GEB splits occur both across true physical discontinuities and inside smoothly varying non-quadratic trends. Because applying a standard Schwarz BIC likelihood-ratio approximation \citep{schwarz1978estimating} directly to a cluster-robust Wald statistic does not produce a valid Bayes factor, we replace any empirical-Bayes BIC posterior heuristic with a frequentist smooth-controlled \v{S}id\'ak Bester--Conley--Hansen (BCH) boundary discontinuity score. On the boundary strip $\mathcal{S}_n = \{i \in C : |\tilde{s}_{i,\hat{d}} - \hat{c}| \le h_n\}$ of size $n_s$ (default $h_n = h_{\mathrm{halo}} = 0.08$), rescale observed strip perpendicular coordinates linearly from $[\min_{j \in \mathcal{S}_n} \tilde{s}_{j,\perp}, \max_{j \in \mathcal{S}_n} \tilde{s}_{j,\perp}]$ to $u_{i,\perp} \in [-1, 1]$ and parallel offsets to $u_{i,d} = (\tilde{s}_{i,\hat{d}} - \hat{c})/h_n \in [-1, 1]$. Next, divide $[-1, 1]$ into $q_{\mathrm{seg}} \ge 1$ equal segments $S_1, \dots, S_{q_{\mathrm{seg}}}$ (default $q_{\mathrm{seg}} = 2$, falling back to $q_{\mathrm{seg}} = 1$ if any segment has fewer than $4$ left or $4$ right points or if $n_s < p_s + 12$). If $n_s < p_s + 12$ under $q_{\mathrm{seg}} = 1$ or $\min(n_{s,L}, n_{s,R}) < 6$, we set $s_{\mathrm{cliff}} = 0$ and $h_{\mathrm{eff}} = h_n$. Otherwise, we fit weakly ridge-stabilized OLS ($H_{\mathrm{strip}} = X_{\mathrm{strip}}^\top X_{\mathrm{strip}} + \epsilon_0 I_{p_s}$, $\epsilon_0 = 10^{-6}$, $p_s = d_\perp + 2 + 2 q_{\mathrm{seg}} + d_{\mathrm{cov}}$, where the $q_{\mathrm{seg}} - 1$ segment main effects below are empty when $q_{\mathrm{seg}} = 1$) to the smooth-controlled strip regression:
+\begin{equation}
+\label{eq:strip_reg}
+\begin{aligned}
+Y_i &= \sum_{j=0}^{d_\perp - 1} a_{\perp, j} P_j(u_{i,\perp})
++ \sum_{k=2}^{q_{\mathrm{seg}}} \gamma_k \Ind\{u_{i,\perp} \in S_k\}
++ a_d u_{i,d} + a_{d,+} u_{i,d}^+ + a_\times (u_{i,d} u_{i,\perp}) \\
+&\quad + \sum_{k=1}^{q_{\mathrm{seg}}} \delta_k \Ind\{u_{i,\perp} \in S_k,\, \tilde{s}_{i,\hat{d}} > \hat{c}\}
++ a_{\mathrm{cov}}^\top X_{\mathrm{cov}}(s_i) + e_i,
+\end{aligned}
+\end{equation}
+where $\{P_j\}_{j=0}^{d_\perp - 1}$ are Legendre polynomials on $[-1, 1]$ ($d_\perp = 4$ cubic perpendicular control by default, with $P_0 \equiv 1$ serving as the baseline for $S_1$), $\{\gamma_k\}_{k=2}^{q_{\mathrm{seg}}}$ are segment main effects, $u_{i,d}^+ = \max(u_{i,d}, 0)$ absorbs slope kinks at $\hat{c}$, and $u_{i,d} u_{i,\perp}$ absorbs cross-derivative curvature. Including $\{\gamma_k\}_{k=2}^{q_{\mathrm{seg}}}$ makes each $\delta_k$ a pure within-segment left-versus-right contrast so smooth perpendicular variation outside the cubic Legendre span cancels by symmetry across $u_{i,d} = 0$, while multi-segment indicators $\{\delta_k\}_{k=1}^{q_{\mathrm{seg}}}$ allow detection of spatially varying or sign-changing jumps along the boundary.
+
+Partitioning $\mathcal{S}_n$ along $\tilde{s}_\perp$ into $G_n = \min(8, \max(q_{\mathrm{seg}} + 2, \lfloor n_s / 10 \rfloor))$ contiguous clusters $\mathcal{G}_1, \dots, \mathcal{G}_{G_n}$, we compute the \citet{liang1986longitudinal} cluster-robust sandwich covariance
+\[
+\hat{V}_{\mathrm{cl}} = \frac{G_n}{G_n - 1}\, H_{\mathrm{strip}}^{-1}\!\left(\sum_{g=1}^{G_n} \hat{g}_g \hat{g}_g^\top\right)\!H_{\mathrm{strip}}^{-1},
+\qquad \hat{g}_g = \sum_{i \in \mathcal{G}_g} x_{\mathrm{strip}, i} \hat{e}_i,
+\]
+floored entrywise on the diagonal by $\hat{V}_{\mathrm{OLS}} = \hat{\sigma}_s^2 H_{\mathrm{strip}}^{-1}$. Following \citet{bester2011inference}, we form the \v{S}id\'ak BCH $F_{1, G_n - 1}$ test, adaptive significance threshold $\alpha_{n_s}$, smooth discontinuity score $s_{\mathrm{cliff}} \in (0, 1)$, and effective halo bandwidth:
+\begin{align}
+\label{eq:bch_score}
+(T_k^{\mathrm{BCH}})^2 &= \frac{\hat{\delta}_k^2}{\max(\hat{V}_{\mathrm{cl}, \delta_k \delta_k}, \hat{V}_{\mathrm{OLS}, \delta_k \delta_k})},
+\qquad
+p_k = \Prob\!\big(F_{1, G_n - 1} \ge (T_k^{\mathrm{BCH}})^2\big), \\
+p_{\mathrm{cliff}}^{\mathrm{BCH}} &= 1 - \Big(1 - \min_{1 \le k \le q_{\mathrm{seg}}} p_k\Big)^{q_{\mathrm{seg}}}, \nonumber
+\end{align}
+\begin{equation}
+\label{eq:s_cliff}
+\alpha_{n_s} = \min\!\big(\alpha_{\max},\, c_{\mathrm{cal}} n_s^{-1/2}\big),
+\qquad
+s_{\mathrm{cliff}} = \frac{1}{1 + \big(p_{\mathrm{cliff}}^{\mathrm{BCH}} / \alpha_{n_s}\big)^{1.5}},
+\qquad
+h_{\mathrm{eff}} = h_n(1 - s_{\mathrm{cliff}}),
+\end{equation}
+with defaults $\alpha_{\max} = 0.02$ and $c_{\mathrm{cal}} = 0.25$. Notice that $s_{\mathrm{cliff}}$ is a calibrated frequentist discontinuity score rather than a posterior probability, and \eqref{eq:s_cliff} entails no hard threshold snaps. Across splits with $h_{\mathrm{eff}} \ge 10^{-10}$, predictions blend smoothly via the $C^2$ quintic Hermite step $S_5(u) = \frac{1}{2} + \frac{15}{16}u - \frac{5}{8}u^3 + \frac{3}{16}u^5$ on $u = (\tilde{s}_{\hat{d}} - \hat{c})/h_{\mathrm{eff}} \in [-1, 1]$ (clamped to $\{0, 1\}$), inducing halo-augmented training sets $\hat{C}_r^{\mathrm{halo}}$ with size $n_r$.
+
+\subsection{Stage 2: Coarse Wendland Basis and Local Mat\'ern-3/2 Vecchia/NNGP Layer}
+\label{subsec:stage2_twoscale}
+
+Within leaf $r$ ($n_r$ points in $\hat{C}_r^{\mathrm{halo}}$), normalize coordinates to $[0, 1]^2$ on its bounding box $\mathcal{R}_r$. Placing a $K_0 \times K_0$ knot grid ($K_0 = 3$ default at $\{0.15, 0.50, 0.85\}^2$) with support radius $1.6\,\Delta_{\mathrm{knot}}$, the compactly supported Wendland-$C^2$ radial basis $\psi_2(r) = (1-r)_+^4(4r+1)$ \citep{wendland1995piecewise} plus linear trend and covariates yields $\Phi_r \in \mathbb{R}^{n_r \times p_n}$ ($p_n = 3 + K_0^2 + d_{\mathrm{cov}}$). With diagonal penalty $D_\lambda = \diag(10^{-6}, \lambda, \dots, \lambda, 10^{-4}, \dots, 10^{-4})$ ($\lambda = 10^{-2}$ on spatial linear and Wendland terms, $10^{-4}$ on covariates), penalized least squares gives the order-invariant estimate $\hat{\beta}_r = (\Phi_r^\top \Phi_r + D_\lambda)^{-1}\Phi_r^\top y_r$, effective degrees of freedom
+\[
+p_{\mathrm{eff}, r} = \tr\!\big((\Phi_r^\top \Phi_r + D_\lambda)^{-1}\Phi_r^\top \Phi_r\big),
+\]
+and coarse residuals $\hat{r}_i = y_i - \Phi_r(s_i)^\top \hat{\beta}_r$.
+
+Coarse basis residuals retain short-range spatial correlation. We model $\hat{r}_i$ via an isotropic Mat\'ern-$3/2$ correlation kernel $C(d; \ell) = (1 + \sqrt{3}d/\ell)\exp(-\sqrt{3}d/\ell)$ with nugget-to-signal ratio $\eta_r = \tau_r^2 / \sigma_r^2 > 0$. Ordering a systematic subsample of size $n_{\mathrm{est}} = \min(n_r, 400)$ along $s_1 + 0.37 s_2$ \citep{vecchia1988estimation,katzfuss2021general} and searching $m_{\mathrm{est}} = 12$ predecessor neighbors via a 2D spatial hash grid, we maximize the profiled Vecchia Gaussian log-likelihood over a $6 \times 6$ coarse grid plus $3 \times 3$ local refinement to obtain $\hat{\theta}_r = (\hat{\ell}_r, \hat{\eta}_r)$. On a systematic evaluation subsample $\mathcal{I}_{\LOO, r}$ (every $k$-th training point in input order) of size $n_{\LOO, r} = \min(n_r, 1200)$, $m_n$-NN kriging ($m_n = 16$ default, $\epsilon_{\mathrm{reg}} = 10^{-6}$, $\epsilon_d = 10^{-5}$) computes
+\begin{align}
+\label{eq:nngp_loo}
+b_i(\theta) &= \big(K_{\mathcal{N}_{m_n}(i)}(\ell) + (\eta + \epsilon_{\mathrm{reg}}) I_{m_n}\big)^{-1} k_{\mathcal{N}_{m_n}(i), i}(\ell), \\
+d_i^{\mathrm{lat}}(\theta) &= \max\!\big(1 - k_{\mathcal{N}_{m_n}(i), i}(\ell)^\top b_i(\theta), \, \epsilon_d\big), \nonumber
+\end{align}
+$d_i^{\mathrm{obs}}(\theta) = d_i^{\mathrm{lat}}(\theta) + \eta$, LOO innovations $e_{\mathrm{nngp}, i} = \hat{r}_i - b_i(\hat{\theta}_r)^\top \hat{r}_{\mathcal{N}_{m_n}(i)}$, quadratic forms $q_{\LOO, i} = e_{\mathrm{nngp}, i}^2 / d_i^{\mathrm{obs}}(\hat{\theta}_r)$, empirical scale $\hat{\sigma}_{\LOO, r}^2 = n_{\LOO, r}^{-1} \sum_{i \in \mathcal{I}_{\LOO, r}} q_{\LOO, i}$, and standardized innovations $u_i = e_{\mathrm{nngp}, i} / \sqrt{\hat{\sigma}_{\LOO, r}^2 d_i^{\mathrm{obs}}(\hat{\theta}_r)}$ preserving skewness and heavy tails nonparametrically without warping.
+
+\subsection{Stage 3: Spatial-Block Bayesian Bootstrap and Joint Sequential Vecchia}
+\label{subsec:stage3_bagging}
+
+Standard Bayesian bootstrap or i.i.d.-bagged martingale posteriors \citep{wang2026bagged} treat observations as exchangeable, ignoring spatial correlation across adjacent sites. To capture spatial long-run variance consistently, Stage~3 partitions leaf $r$ into $M_{n,r} = M_{1\mathrm{d}}^2$ disjoint rectangular blocks $Q_{r,1}, \dots, Q_{r, M_{n,r}}$ of physical side length $L_n$ ($M_{\mathrm{act}, r} \le M_{n,r}$ active non-empty blocks; default $M_{1\mathrm{d}} = 6$, $M = 36$ blocks per leaf), accompanied by the finite-block degrees-of-freedom scaling factor:
+\begin{equation}
+\label{eq:df_scale}
+c_{\mathrm{df}, r} := \sqrt{\frac{M_{\mathrm{act}, r}}{\max\!\big(M_{\mathrm{act}, r} - p_{\mathrm{eff}, r},\, 0.25 M_{\mathrm{act}, r}\big)}}.
+\end{equation}
+Here $\Exp(1)$ denotes the unit-rate exponential distribution with density $e^{-x}$ on $(0, \infty)$. For each posterior draw $b = 1, \dots, B$:
+\begin{enumerate}[leftmargin=1.5em]
+\item Sample independent block multipliers $\omega_{r, k}^{(b)} \stackrel{\mathrm{i.i.d.}}{\sim} \Exp(1)$ ($k = 1, \dots, M_{\mathrm{act}, r}$), set raw site weights $\tilde{\varpi}_i^{(b)} = \omega_{r, k(i)}^{(b)}$, normalize $\varpi_i^{(b)} = n_r \tilde{\varpi}_i^{(b)} / \sum_{j=1}^{n_r} \tilde{\varpi}_j^{(b)}$, and form $\Omega^{(b)} = \diag(\varpi^{(b)})$.
+\item Precomputing block sufficient statistics $G_{\mathrm{blk}, k} = \sum_{i \in Q_{r,k}} \phi_i \phi_i^\top$ and $h_{\mathrm{blk}, k} = \sum_{i \in Q_{r,k}} \phi_i y_i$ reduces assembling $\Phi_r^\top \Omega^{(b)} \Phi_r$ to $O(M_{\mathrm{act}, r} p_n^2)$ per draw. Under the core default $T_{\mathrm{mgp}} = 0$ (no forward RLS loop), compute
+\begin{equation}
+\label{eq:block_boot}
+\tilde{\beta}_r^{(b)} = \big(\Phi_r^\top \Omega^{(b)} \Phi_r + D_\lambda\big)^{-1} \Phi_r^\top \Omega^{(b)} y_r,
+\qquad
+\beta_r^{(b)} = \hat{\beta}_r + c_{\mathrm{df}, r} \big(\tilde{\beta}_r^{(b)} - \hat{\beta}_r\big).
+\end{equation}
+\item Using the same multipliers $\tilde{\varpi}_i^{(b)}$, compute the block-bagged residual variance scale and weighted empirical innovation CDF over $\mathcal{I}_{\LOO, r}$:
+\begin{equation}
+\label{eq:bagged_u}
+\hat{\sigma}_r^{2,(b)} = \frac{\sum_{i \in \mathcal{I}_{\LOO, r}} \tilde{\varpi}_i^{(b)} q_{\LOO, i}}{\sum_{i \in \mathcal{I}_{\LOO, r}} \tilde{\varpi}_i^{(b)}},
+\qquad
+\hat{F}_{u, r}^{(b)}(t) = \frac{\sum_{i \in \mathcal{I}_{\LOO, r}} \tilde{\varpi}_i^{(b)} \Ind\{u_i \le t\}}{\sum_{i \in \mathcal{I}_{\LOO, r}} \tilde{\varpi}_i^{(b)}}.
+\end{equation}
+\end{enumerate}
+
+\begin{remark}[Martingale Posterior Grounding Without Forward RLS Double-Counting]
+\label{rem:martingale_grounding}
+By \citet[Section~2.4]{fong2023martingale}, when $c_{\mathrm{df}, r} = 1$, the unweighted $\Exp(1)$ spatial-block Bayesian bootstrap $\tilde{\varpi}_i^{(b)} = \omega_{r, k(i)}^{(b)}$ coincides with the exact martingale posterior under a block-empirical Dirichlet predictive distribution over spatial blocks $\{Q_{r,1}, \dots, Q_{r, M_{n,r}}\}$, while sequential conditional sampling over unobserved query locations provides coherent spatial imputation. When the finite-sample scaling $c_{\mathrm{df}, r} > 1$ in \eqref{eq:df_scale} is active, the rescaled draws $\beta_r^{(b)}$ form a finite-sample degrees-of-freedom-adjusted spatial block bootstrap and are no longer the exact unweighted Bayesian bootstrap. Exact martingale-posterior equivalence holds strictly at $c_{\mathrm{df}, r} = 1$ (and is recovered asymptotically as $p_{\mathrm{eff}, r} / M_{\mathrm{act}, r} \to 0$). Notice also that a scalar $c_{\mathrm{df}, r}$ scales every coefficient uniformly and can slightly over-inflate low-leverage directions (such as pure white-noise covariates) when $M_{\mathrm{act}, r}$ is small relative to a per-direction CR2 leverage adjustment. Section~\ref{sec:simulations} therefore ablates both $c_{\mathrm{df}, r} = 1$ and active $c_{\mathrm{df}, r}$ across dense and small-$M$ regimes. Setting $T_{\mathrm{mgp}} = 0$ removes the redundant forward Sherman--Morrison RLS loop ($\Sigma_{\mathrm{mgp}, r} \equiv 0$ identically), eliminating variance double-counting under weak spatial dependence (Supplement Table~S5). We claim strictly this block-empirical equivalence at $c_{\mathrm{df}, r} = 1$, $T_{\mathrm{mgp}} = 0$ and do not claim to extend the forward RLS recursion of \citet{agnoletto2026rls}.
+\end{remark}
+
+\paragraph{Hybrid Joint Sequential Vecchia Prediction and $v_0$-Consistent Coarse Propagation.}
+Independent site-by-site draws cause regional average intervals to collapse as $n_{\mathrm{test}}^{-1/2}$, while adding raw $\Phi_r(s_0)^\top (\beta_r^{(b)} - \hat{\beta}_r)$ perturbations to kriging residuals double-counts smooth trend variance already absorbed by local neighbors. To achieve coherent regional covariance alongside calibrated pointwise intervals, order query points $\{s_{0,1}, \dots, s_{0, n_{\mathrm{te}, r}}\}$ with active halo weight $\psi_r(s_{0,k}) > 0$ along $s_{0,1} + 0.37 s_{0,2}$. Let $\mathcal{N}_{\mathrm{tr}}(s_{0,k})$ be the $m_{\mathrm{tr}} = m_n$ nearest training sites and $\mathcal{N}_{\mathrm{te}}(k) \subset \{1, \dots, k-1\}$ the $m_{\mathrm{te}}$ nearest previously ordered test sites ($m_{\mathrm{tr}} = m_{\mathrm{te}} = 16$ default). Solving the hybrid $(|\mathcal{N}_{\mathrm{tr}}| + |\mathcal{N}_{\mathrm{te}}|)$-dimensional Mat\'ern-$3/2$ system at $\hat{\theta}_r$ (with training nugget $\hat{\eta}_r + 10^{-6}$ and latent test nugget $10^{-6}$) produces sequential test weights $\{c_{k, j} : j \in \mathcal{N}_{\mathrm{te}}(k)\}$ and sequential variance $d_k^{\mathrm{seq}}(\hat{\theta}_r)$, while marginal training kriging yields $b_r(s_{0,k}; \hat{\theta}_r)$, $d_{0,r}^{\mathrm{lat}}(\hat{\theta}_r)$, $d_{0,r}^{\mathrm{obs}}(\hat{\theta}_r) = d_{0,r}^{\mathrm{lat}}(\hat{\theta}_r) + \hat{\eta}_r$, and the \emph{residual-projected design vector}:
+\begin{equation}
+\label{eq:v0_def}
+v_0(s_{0,k}; \hat{\theta}_r) := \Phi_r(s_{0,k}) - \Phi_{\mathcal{N}_{\mathrm{tr}}(s_{0,k})}^\top b_r(s_{0,k}; \hat{\theta}_r).
+\end{equation}
+Drawing shared standard normals $(\xi_k^{(b)}, \zeta_k^{(b)}) \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)^{\otimes 2}$ across all active leaves at query $s_{0,k}$, we recursively generate sequentially correlated latent draws $\tilde{w}_r^{(b)}(s_{0,k})$ and Gaussian-copula observation ranks $U_{k,r}^{(b)}$:
+\begin{align}
+\label{eq:seq_copula}
+\tilde{w}_r^{(b)}(s_{0,k}) &= \sum_{j \in \mathcal{N}_{\mathrm{te}}(k)} c_{k,j} \tilde{w}_r^{(b)}(s_{0,j})
++ \sqrt{\hat{\sigma}_r^{2,(b)} d_k^{\mathrm{seq}}(\hat{\theta}_r)}\,\xi_k^{(b)}, \\
+U_{k, r}^{(b)} &= \Phi_{\mathcal{N}}\!\left(
+  \frac{\tilde{w}_r^{(b)}(s_{0,k})/\sqrt{\hat{\sigma}_r^{2,(b)}} + \sqrt{\hat{\eta}_r}\,\zeta_k^{(b)}}
+       {\sqrt{d_{0,r}^{\mathrm{obs}}(\hat{\theta}_r)}}\right), \nonumber
+\end{align}
+where $\Phi_{\mathcal{N}}(\cdot)$ denotes the Standard Normal CDF. With $\hat{f}_r(s_{0,k}) = \Phi_r(s_{0,k})^\top \hat{\beta}_r + b_r(s_{0,k}; \hat{\theta}_r)^\top \hat{r}_{\mathcal{N}_{\mathrm{tr}}(s_{0,k})}$, the per-leaf predictive draws are
+\begin{equation}
+\label{eq:f_draw}
+f_r^{(b)}(s_{0,k}) = \hat{f}_r(s_{0,k}) + v_0(s_{0,k}; \hat{\theta}_r)^\top \big(\beta_r^{(b)} - \hat{\beta}_r\big)
++ \tilde{w}_r^{(b)}(s_{0,k}),
+\end{equation}
+\begin{equation}
+\label{eq:y_draw}
+Y_r^{(b)}(s_{0,k}) = \hat{f}_r(s_{0,k}) + v_0(s_{0,k}; \hat{\theta}_r)^\top \big(\beta_r^{(b)} - \hat{\beta}_r\big)
++ \sqrt{\hat{\sigma}_r^{2,(b)} d_{0,r}^{\mathrm{obs}}(\hat{\theta}_r)}\,
+  \big(\hat{F}_{u, r}^{(b)}\big)^{-1}\!\big(U_{k, r}^{(b)}\big),
+\end{equation}
+aggregated across leaves by $f^{(b)}(s_{0,k}) = \sum_r \psi_r(s_{0,k}) f_r^{(b)}(s_{0,k})$ and $Y^{(b)}(s_{0,k}) = \sum_r \psi_r(s_{0,k}) Y_r^{(b)}(s_{0,k})$. Sharing $(\xi_k^{(b)}, \zeta_k^{(b)})$ across active leaves delivers the Fr\'echet--Hoeffding comonotonic upper bound on cross-leaf variance for the latent draws across smooth seams (Lemma~\ref{lem:comonotonic}). Predictive intervals and tail quantiles at probability level $p \in (0, 1)$ are extracted from the sorted $B$-draw ensemble using the Weibull rank-adjusted (type-6) plotting position $p(B+1)$, avoiding downward finite-$B$ extreme-tail bias (e.g., interpolating linearly between adjacent order statistics for the $0.025$ and $0.975$ endpoints at the package default $B = 120$). Areal functionals aggregate predictions across target sites within each draw $b$ prior to computing type-6 quantiles.
+
+\subsection{Algorithm Summary and Complexity}
+\label{subsec:alg_complexity}
+
+\begin{algorithm}[t]
+\caption{Spatial-Block Bagged Predictive Posterior (SB-BPP, $T_{\mathrm{mgp}} = 0$)}
+\label{alg:bsp_mgp}
+\begin{algorithmic}[1]
+\Require Coordinates $\{s_i\}_{i=1}^n$, covariates $\{X_{\mathrm{cov}}(s_i)\}_{i=1}^n$, responses $\{Y_i\}_{i=1}^n$, query points $\{s_{0,j}\}_{j=1}^{n_{\mathrm{test}}}$; defaults $(n_{\min}, c_{\mathrm{trim}}, d_{\max}=3, Q, J_{\mathrm{fine}}, c_0, h_{\mathrm{halo}}, d_\perp, q_{\mathrm{seg}}, G_{\max}, K_0, m_{\mathrm{tr}}, m_{\mathrm{te}}, M_{1\mathrm{d}}, B)$.
+\Statex \textbf{Stage 1: Spatial GEB Partitioning \& Smooth-Controlled \v{S}id\'ak BCH Score}
+\State Normalize $\tilde{s}_i \in [0, 1]^2$ and recursively split nodes $C$ with $n_C \ge 2 n_{\min}$, where $n_{\min} = \max(100, \lfloor c_{\mathrm{trim}} n_C \rfloor)$, and depth $< d_{\max}$:
+\State \quad Run coarse $Q$-quantile scan across $d \in \{1, 2\}$ plus $2 J_{\mathrm{fine}}$ local sub-cuts maximizing $\Delta_{\NIG}$ in \eqref{eq:nig_loglik}.
+\State \quad If $\Delta_{\NIG}(\hat{d}, \hat{c}) > \frac{1}{2} c_0 (p_{\mathrm{geb}}+1)\log n_C$, accept split; fit strip model \eqref{eq:strip_reg}, evaluate BCH score $s_{\mathrm{cliff}}$ via \eqref{eq:bch_score}--\eqref{eq:s_cliff}, and set $h_{\mathrm{eff}} = h_n(1 - s_{\mathrm{cliff}})$.
+\State Build halo-augmented leaf sets $\hat{C}_r^{\mathrm{halo}}$ via quintic weights $\psi_r(s_i) > 0$.
+\Statex \textbf{Stage 2: Coarse Wendland Basis \& Local Mat\'ern-$3/2$ Vecchia/NNGP Layer}
+\For{each leaf $r = 1, \dots, R_{\mathrm{leaf}}$ in parallel}
+  \State Build $\Phi_r$; compute $\hat{\beta}_r$, effective DOF $p_{\mathrm{eff}, r}$, and coarse residuals $\hat{r}_i$.
+  \State Build 2D spatial hash grid; estimate $\hat{\theta}_r = (\hat{\ell}_r, \hat{\eta}_r)$ via profile Vecchia likelihood ($n_{\mathrm{est}} \le 400$, $m_{\mathrm{est}} = 12$).
+  \State Compute $m_{\mathrm{tr}}$-NN LOO kriging \eqref{eq:nngp_loo} on $\mathcal{I}_{\LOO, r}$ ($n_{\LOO, r} \le 1200$), $\hat{\sigma}_{\LOO, r}^2$, and standardized $\{u_i\}$.
+  \State Partition $\hat{C}_r^{\mathrm{halo}}$ into $M_{n,r} = M_{1\mathrm{d}}^2$ spatial blocks; compute $c_{\mathrm{df}, r}$ in \eqref{eq:df_scale} and block sufficient statistics $(G_{\mathrm{blk}, k}, h_{\mathrm{blk}, k})$.
+\EndFor
+\Statex \textbf{Stage 3: Spatial-Block Bagging \& Joint Sequential Vecchia ($T_{\mathrm{mgp}} = 0$)}
+\For{each draw $b = 1, \dots, B$ in parallel}
+  \For{each leaf $r = 1, \dots, R_{\mathrm{leaf}}$}
+    \State Draw $\omega_{r,k}^{(b)} \stackrel{\mathrm{i.i.d.}}{\sim} \Exp(1)$ ($k=1,\dots,M_{\mathrm{act}, r}$); compute $\beta_r^{(b)}$ via \eqref{eq:block_boot} and $\hat{\sigma}_r^{2,(b)}, \hat{F}_{u,r}^{(b)}$ via \eqref{eq:bagged_u}.
+  \EndFor
+\EndFor
+\For{each leaf $r$ with $\psi_r(s_{0,j}) > 0$}
+  \State Order query points; build hybrid $(m_{\mathrm{tr}} + m_{\mathrm{te}})$-NN sequential Vecchia cache and $v_0$ via \eqref{eq:v0_def}.
+  \State Generate joint draws $f_r^{(b)}, Y_r^{(b)}$ using shared $(\xi_j^{(b)}, \zeta_j^{(b)}) \sim \mathcal{N}(0, 1)^{\otimes 2}$ via \eqref{eq:seq_copula}--\eqref{eq:y_draw} and aggregate by $\psi_r(s_{0,j})$.
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:bsp_mgp} avoids MCMC sampling and full $n \times n$ factorizations completely. Stage~1 scans $O(Q + J_{\mathrm{fine}})$ splits per depth level in $O(n d_{\max} (Q + J_{\mathrm{fine}}) p_{\mathrm{geb}}^2)$ flops. In Stage~2, 2D spatial grid indexing takes $O(n)$, profile Vecchia likelihood on $n_{\mathrm{est}} \le 400$ takes $O(n_{\mathrm{est}} m_{\mathrm{est}}^3) = O(1)$, and LOO kriging takes $O(n_{\LOO} m_{\mathrm{tr}}^3)$. In Stage~3, precomputed block sufficient statistics reduce $B$ weighted ridge solves across $R_{\mathrm{leaf}}$ leaves to $O(B R_{\mathrm{leaf}}(M_{\mathrm{act}} p_n^2 + p_n^3))$ (hash grid and block statistics in the C++ engine; the R package uses exact search), hybrid sequential caching takes $O(n_{\mathrm{test}}(m_{\mathrm{tr}} + m_{\mathrm{te}})^3)$, and generating $B$ joint draws via sorted weighted empirical quantile lookups takes $O(B n_{\mathrm{test}}(m_{\mathrm{te}} + \log(n_{\LOO}/R_{\mathrm{leaf}})))$. Notice that capping $n_{\mathrm{est}} \le 400$ and $n_{\LOO} \le 1200$ keeps local parameter and innovation estimation $O(1)$ per leaf in finite samples, whereas removing the LOO cap ($n_{\LOO} = n_r$) yields explicit $O(n)$ empirical scaling, as documented in Section~\ref{subsec:sim_conus_scaling} and Figure~\ref{fig:halo_scaling}b.
+
+% =============================================================================
+\section{Asymptotic Theory}
+\label{sec:theory}
+% =============================================================================
+
+All technical lemmas, assumptions verification, and step-by-step proofs appear in Supplementary Material Section~S1. To keep notation unambiguous across methodology, assumptions, and proofs, Supplement Table~S1 records the assigned meaning of every symbol.
+
+\subsection{Mixed-Domain Regime and Coupled Scaling Rates}
+\label{subsec:regime}
+
+Let $\rho_n := n / A_n^2 \ge \underline{\rho} > 0$ denote the sampling intensity on $\mathcal{D}_n = [0, A_n]^2$ ($A_n \to \infty$), with physical within-regime correlation ranges $\ell_r^* \in [\underline{\ell}, \overline{\ell}] \subset (0, \infty)$. Define the signal-weighted spatial correlation inflation factor:
+\begin{equation}
+\label{eq:kappa_n}
+\kappa_n := 1 + \rho_n \max_{1 \le r \le R^*}
+\frac{\sigma_r^{*2}}{\sigma_r^{*2} + \tau_r^{*2}}
+\int_{\mathbb{R}^2} C_r^*(\|u\|_2)\,du \asymp 1 + \rho_n.
+\end{equation}
+Weighting by the signal variance share $\sigma_r^{*2}/(\sigma_r^{*2} + \tau_r^{*2}) = (1 + \eta_r^*)^{-1}$ matches the exact covariance sum $\sigma_r^{*2}\rho_n \int C_r^* + \sigma_{\mathrm{tot}, r}^2$. Our theory covers two mixed-domain sub-regimes simultaneously: Regime~M1 ($\rho_n \to \rho_\infty \in (0, \infty)$, $A_n \asymp n^{1/2}$, $\kappa_n = O(1)$) and Regime~M2 ($\rho_n \to \infty$ slowly with $\rho_n = o(A_n^{\beta_{\mathrm{den}}})$ for some $\beta_{\mathrm{den}} \in (0, 1)$, so $\kappa_n \asymp \rho_n \to \infty$ and effective global sample size is $n_{\mathrm{eff}} := n / \kappa_n \asymp A_n^2$).
+
+\begin{remark}[Necessity of Mixed-Domain Scaling]
+\label{rem:mixed_domain}
+Under pure infill asymptotics ($A_n \equiv 1$ with fixed $\ell_r^* > 0$), a bounded domain contains only finitely many correlation neighborhoods: no spatial block bootstrap can satisfy $L_n / A_n \to 0$ with $L_n \to \infty$, and by \citet{zhang2004inconsistent} the Mat\'ern-$3/2$ parameters $(\ell_r^*, \sigma_r^{*2})$ cannot be consistently estimated separately. Mixed-domain scaling $(A_n \to \infty, \rho_n \ge \underline{\rho} > 0)$ resolves both constraints.
+\end{remark}
+
+The asymptotic scaling rates couple across stages as follows:
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{GEB search:} fixed $p_{\mathrm{geb}} = 6 + d_{\mathrm{cov}}$, $Q_n \le C n^{\alpha_Q}$ ($\alpha_Q \in (0, 1]$), $h_{\mathrm{grid}, n} \asymp (Q_n J_{\mathrm{fine}})^{-1} \to 0$ with $n h_{\mathrm{grid}, n} = o(\gamma_n)$, and fractional trimming $n_{\min} \ge c_{\mathrm{trim}} n_C$ ($c_{\mathrm{trim}} \in (0, \frac{1}{2} c_{\min})$).
+\item \emph{Boundary strip:} The strip width scales as $h_n \asymp A_n^{-\gamma_{\mathrm{strip}}}$ with $\gamma_{\mathrm{strip}} \in (2/3, 1)$ for general $C^2$ non-separable mean surfaces (or $\gamma_{\mathrm{strip}} \in (2/5, 1)$ when $\partial_{\hat{d}}\partial_\perp^2 \tilde{\mu}_r = 0$), giving physical half-width $H_n = h_n A_n \asymp A_n^{1-\gamma_{\mathrm{strip}}} \to \infty$ and $n_s \asymp \rho_n H_n A_n \to \infty$. The Legendre degree $d_{\perp, n}$ is fixed or satisfies $d_{\perp, n}^{-s_\perp} = o(A_n^{-1+\gamma_{\mathrm{strip}}/2})$ with $d_{\perp, n}^2 \kappa_n / n_s \to 0$. Cluster counts satisfy either fixed $G_n \equiv G \ge 3$ (piecewise-constant within-segment jumps or $q_{\mathrm{seg}, n} \to \infty$) or $G_n / \log n \to \infty$ with $A_n / G_n \to \infty$ and $n_s / (G_n d_{\perp, n}) \to \infty$.
+\item \emph{Spatial blocks:} $L_n \asymp A_n^{\theta_L}$ ($\theta_L \in (0, 1)$), $M_{n,r} \asymp (A_n / L_n)^2 \to \infty$, $n_{\mathrm{blk}, n} \asymp \rho_n L_n^2 \to \infty$.
+\item \emph{Coarse basis:} $p_n^2 \log n = o(M_{n,r})$ and $K_0^{-1} \gg L_n / A_n$.
+\item \emph{Local Vecchia and LOO subsample:} $m_n \ge 1$ fixed or $m_n \to \infty$ with $m_n = o(\min(\rho_n, A_n^{2/3}))$ in M2, and $n_{\LOO, n} / \kappa_n \to \infty$ stratified across blocks.
+\end{enumerate}
+
+\subsection{Regularity Assumptions (A1--A8)}
+\label{subsec:assumptions}
+
+\begin{assumption}[Piecewise-Smooth Nonstationary DGP]
+\label{ass:A1}
+There exists a finite axis-aligned binary tree partition $\mathcal{P}^* = \{C_1^*, \dots, C_{R^*}^*\}$ of $[0, 1]^2$ ($R^* < \infty$, depth $D^* \le d_{\max}$, $|C_r^*| \ge c_{\min} > 0$, lifted to $\mathcal{D}_n = A_n \mathcal{P}^*$) such that for $s \in A_n C_r^*$, $Y(s) = f(s) + \varepsilon(s) = \mu(s) + w(s) + \varepsilon(s)$. Here: (i) $\mu(s) = \tilde{\mu}_r(s / A_n)$ with $\tilde{\mu}_r \in C^2(\cl(C_r^*))$. (ii) Within regime $r$, $w(\cdot)$ is a zero-mean stationary Gaussian process (independent across regimes) with isotropic Mat\'ern-$3/2$ covariance $K_r(d) = \sigma_r^{*2} C_r^*(d)$, $C_r^*(d) = (1 + \sqrt{3}d/\ell_r^*)\exp(-\sqrt{3}d/\ell_r^*)$, $\sigma_r^{*2} \in [\underline{\sigma}^2, \overline{\sigma}^2] \subset (0, \infty)$, and $\ell_r^* \in [\underline{\ell}, \overline{\ell}] \subset (0, \infty)$. (iii) Conditional on $\{s_i\}$ and $w$, $\varepsilon(s_i)$ are i.i.d.\ within regime $r$ (independent across $i$ and regimes) with $\E[\varepsilon(s_i)] = 0$, $\Var(\varepsilon(s_i)) = \tau_r^{*2} \in [\underline{\tau}^2, \overline{\tau}^2] \subset (0, \infty)$, continuous strictly increasing standardized CDF $F_{\varepsilon, r}$, and
+\[
+\sup_{1 \le r \le R^*} \sup_{s \in A_n C_r^*} \E\big[|\varepsilon(s)|^{4 + \delta_{\mathrm{mom}}}\big] \le C_{4+\delta} < \infty
+\]
+for some $\delta_{\mathrm{mom}} > 0$. Write $\sigma_{\mathrm{tot}, r}^2 := \sigma_r^{*2} + \tau_r^{*2}$ and $\eta_r^* := \tau_r^{*2} / \sigma_r^{*2}$.
+\end{assumption}
+
+\begin{assumption}[Spatial Mixing for Mixed-Domain Designs]
+\label{ass:A2}
+Within regime $r$, let $z_i = w(s_i) + \varepsilon(s_i)$ and let $\alpha(u, v, h) \le \beta(u, v, h)$ denote the strong mixing and absolute regularity ($\beta$-mixing) coefficients \citep{lahiri2003clt,doukhan1994mixing,rio2000theorie} between $\sigma$-fields of cardinalities $\le u$ and $\le v$ separated by physical distance $\ge h$. Assume either:
+\textbf{(A2-G)} $w(\cdot)$ satisfies Assumption~\ref{ass:A1} with exponential Mat\'ern-$3/2$ decay and independent nugget $\tau_r^{*2} \ge \underline{\tau}^2 > 0$. When $\varepsilon$ is Gaussian, Supplement Lemma~S1.1 establishes exponential $\beta$-mixing directly from the Schur canonical correlation bound $\underline{\tau}^{-2} \|K_{UV}\|_F$. For non-Gaussian $\varepsilon$, $\beta$-mixing is not derived from Mat\'ern-$3/2$ plus i.i.d.\ noise; variance-score decoupling in Supplement Lemma~S1.3(ii) (involving $w^2 + 2w\varepsilon + \varepsilon^2$) instead invokes the assumed $\beta$-mixing branch (A2-M) below; OR
+\textbf{(A2-M)} there exist $C_\beta < \infty$, $\zeta \ge 0$, and exponents $\nu, \tilde{\nu}$ such that $\alpha(k, l, h) \le \beta(k, l, h) \le C_\beta (1 + h)^{-\nu}$ for $k + l \le 4$ with $\nu > 2(4 + \delta_{\mathrm{mom}})/\delta_{\mathrm{mom}}$. Moreover, $\beta(u, v, h) \le C_\beta (u + v)^\zeta (1 + h)^{-\tilde{\nu}}$ with $(A_n^2 / L_n^2) n^\zeta L_n^{-\tilde{\nu}} (\log n)^{4/\eta_{\mathrm{mom}}} \to 0$ for some higher-moment exponent $\eta_{\mathrm{mom}} \in (0, \min(1, \delta_{\mathrm{mom}}/2))$. (This joint $\beta$-mixing condition is assumed rather than derived for non-Gaussian error designs.)
+\end{assumption}
+
+\begin{assumption}[Spatial Design, Conditioning, and Boundary KL Contrast]
+\label{ass:A3}
+(i) Locations $\{s_i\}_{i=1}^n \subset \mathcal{D}_n$ arise from a regular/jittered lattice or i.i.d.\ draws from a spatial density $f_{\mathrm{des}}(\tilde{s})$ on $[0, 1]^2$ satisfying $0 < c_{\mathrm{des}} \le f_{\mathrm{des}}(\tilde{s}) \le C_{\mathrm{des}} < \infty$ \citep{lahiri2003clt,lahiri2006resampling}, so any axis-aligned rectangle $Q$ with $|Q| \ge \rho_n^{-1}\log n$ obeys $\frac{1}{2} c_{\mathrm{des}}\rho_n |Q| \le N(Q) \le 2 C_{\mathrm{des}}\rho_n |Q|$ w.p.\ $1 - O(n^{-2})$.
+(ii) Eigenvalues of $n_C^{-1} X_C^\top X_C$ and $n_r^{-1} \Phi_r^\top \Phi_r$ lie in $[\underline{\lambda}_\Phi, \overline{\lambda}_\Phi] \subset (0, \infty)$, and $\sup_s \|\Phi_r(s)\|_2 \le C_\Phi < \infty$.
+(iii) $n_{\min} \ge c_{\mathrm{trim}} n_C$ ($c_{\mathrm{trim}} \in (0, \frac{1}{2} c_{\min})$). At every internal node of $\mathcal{P}^*$ containing true boundaries, at least one true cut $(d^*, c^*)$ achieves population gain $\bar{\Delta}_{\NIG}^{\mathrm{pop}}(d^*, c^*) \ge \Delta_{\mathrm{sep}} > 0$ separated from non-true axes and $|c - c^*| > r_{\mathrm{sep}}$ by $\Delta_{\mathrm{axis}} > 0$. Furthermore, every true boundary $\mathcal{I}^* = \cl(C_L^*) \cap \cl(C_R^*)$ satisfies the symmetrized first-order KL contrast ($\mathrm{KL}(a \,\|\, b) := \frac{1}{2}(\frac{a}{b} - 1 - \log\frac{a}{b}) \ge 0$):
+\begin{equation}
+\label{eq:bnd_kl}
+\int_{\mathcal{I}^*} \left[
+\frac{\big(\tilde{\mu}_L(c^*, \tilde{s}_\perp) - \tilde{\mu}_R(c^*, \tilde{s}_\perp)\big)^2}{\max(\sigma_{\mathrm{tot}, L}^2, \sigma_{\mathrm{tot}, R}^2)}
++ \min\!\Big\{\mathrm{KL}\big(\sigma_{\mathrm{tot}, R}^2 \,\|\, \sigma_{\mathrm{tot}, L}^2\big),\, \mathrm{KL}\big(\sigma_{\mathrm{tot}, L}^2 \,\|\, \sigma_{\mathrm{tot}, R}^2\big)\Big\}
+\right] d\tilde{s}_\perp \ge \Delta_{\mathrm{bnd}} > 0.
+\end{equation}
+For the cut rate in Theorem~\ref{thm:geb}(i) and for Theorem~\ref{thm:geb}(ii), $\tilde{\mu}_r \in \operatorname{span}(x_{C,r})$ on each $C_r^*$; at nodes whose children contain further boundaries, \eqref{eq:bnd_kl} is assumed with $\tilde{\mu}_L, \tilde{\mu}_R$ replaced by the population quadratic fits of the two children.
+\end{assumption}
+
+\begin{remark}[Primitive Sufficient Conditions for Assumption~\ref{ass:A3}(iii)]
+\label{rem:primitive_a3}
+Condition~\eqref{eq:bnd_kl} holds automatically whenever $\tilde{\mu}_L$ and $\tilde{\mu}_R$ differ in mean on an open sub-rectangle or at $\mathcal{I}^*$ ($\Delta_{\mathrm{bnd}} > 0$), or when total variances satisfy $\sigma_{\mathrm{tot}, L}^2 \neq \sigma_{\mathrm{tot}, R}^2$, paired with child non-collinearity from Assumption~\ref{ass:A3}(ii).
+\end{remark}
+
+\begin{assumption}[Local Vecchia/NNGP Identifiability \& Conditioning]
+\label{ass:A4}
+Within leaf $r$, $\theta_r^* = (\ell_r^*, \eta_r^*) \in \operatorname{int}(\Theta_r)$ for compact $\Theta_r = [\underline{\ell}, \overline{\ell}] \times [\underline{\eta}, \overline{\eta}] \subset (0, \infty)^2$. The profiled Vecchia log-likelihood \citep{datta2016hierarchical,katzfuss2021general} attains a unique global population maximum at $\theta_r^*$, and $\hat{\theta}_r$ satisfies $m_n^2 \|\hat{\theta}_r - \theta_r^*\|_2 \pto 0$ (e.g., $O_p(A_n^{-1})$ over a refining grid $G_{\mathrm{vec}, n} \gg m_n^2$). All $m_n$-NN kriging matrices satisfy $\lambda_{\min} \ge \underline{\eta} > 0$ uniformly.
+\end{assumption}
+
+\begin{assumption}[Spatial-Block Bagging Geometry]
+\label{ass:A5}
+Each cell $\hat{C}_r$ is partitioned into $M_{n,r} = M_{1\mathrm{d}}^2 \to \infty$ disjoint square blocks $Q_{r,1}, \dots, Q_{r, M_{n,r}}$ of physical side $L_n \to \infty$ with $L_n / A_n \to 0$, proportional interior counts $c_{\mathrm{blk}} \le n_{r,k} / (n_r / M_{n,r}) \le C_{\mathrm{blk}}$, and $M_{\mathrm{act}, r} / M_{n,r} \to 1$. Multipliers $\omega_{r,k}^{(b)} \stackrel{\mathrm{i.i.d.}}{\sim} \Exp(1)$ are independent of $\mathcal{D}_n$ and shared across ridge fits, $\hat{\sigma}_r^{2,(b)}$, and $\hat{F}_{u,r}^{(b)}$.
+\end{assumption}
+
+\begin{assumption}[Smooth-Controlled Local Boundary-Strip Regularity]
+\label{ass:A6}
+For any split $(\hat{d}, \hat{c})$ on strip $\mathcal{S}_n$ with $h_n \asymp A_n^{-\gamma_{\mathrm{strip}}}$: (i) away from hard cliffs, $\tilde{\mu}$ is $C^2$ across $[\hat{c}-h_n, \hat{c}+h_n]$ in $\tilde{s}_{\hat{d}}$ with $\gamma_{\mathrm{strip}} \in (2/3, 1)$ in general (or $\gamma_{\mathrm{strip}} \in (2/5, 1)$ if $\partial_{\hat{d}}\partial_\perp^2 \tilde{\mu} = 0$). Also, $\tilde{\mu}_r(\hat{c}^\pm, \cdot) \in C^{s_\perp}([-1, 1])$ ($s_\perp \ge 2$) so the $d_{\perp, n}$-Legendre approximation remainder is $O(d_{\perp, n}^{-s_\perp}) = o(A_n^{-1+\gamma_{\mathrm{strip}}/2})$. (ii) On any hard cliff converging to $(d^*, c^*)$, $\max_{1 \le k \le q_{\mathrm{seg}}} |\bar{\delta}_k| > 0$. Either (a) $\Delta\mu(s_\perp) \equiv \bar{\delta}_{k^*}$ is piecewise-constant on at least one active segment $S_{k^*}$ (or $q_{\mathrm{seg}, n} \to \infty$ with within-segment variation $o(A_n^{-1+\gamma_{\mathrm{strip}}/2})$) when $G_n \equiv G \ge 3$ is fixed, or (b) $G_n / \log n \to \infty$ ($A_n / G_n \to \infty$, $n_s / (G_n d_{\perp, n}) \to \infty$) for arbitrary varying/sign-changing jumps at fixed $q_{\mathrm{seg}}$. On smooth seams, $\Delta\mu \equiv 0$. (iii) Finally, $n_s^{-1} X_{\mathrm{strip}}^\top X_{\mathrm{strip}}$ has eigenvalues bounded away from $0$ and $\infty$.
+\end{assumption}
+
+\begin{assumption}[Coarse Span \& Balanced LOO Sampling]
+\label{ass:A7}
+(i) $\tilde{\mu}_r \in \operatorname{span}(\Phi_r)$ (or $K_0 \to \infty$ with $\sup_s |\tilde{\mu}_r - \Phi_r^\top \beta_r^*| = o(A_n^{-1})$). (ii) $\mathcal{I}_{\LOO, r}$ uses proportional stratified allocation across $Q_{r,1}, \dots, Q_{r, M_{n,r}}$ (or inverse-probability weighting across strata) with $n_{\LOO, n} / \kappa_n \to \infty$ and $\max_k n_{\LOO, r, k} / n_{\LOO, r} = O(M_{n,r}^{-1})$. (Stationarity and continuity of $\bar{F}_{u,r}$ are derived from Assumptions~\ref{ass:A1}, \ref{ass:A3}(i), and \ref{ass:A4} in Supplement Lemma~S1.4.)
+\end{assumption}
+
+\begin{assumption}[Central Limit Theorem for Weighted Score Sums]
+\label{ass:A8}
+For each regime $r$, the normalized score sum satisfies $(n_r \kappa_n)^{-1/2} \sum_{i \in C_r^*} \phi_r(s_i) z_i \dto \mathcal{N}(0, J_{\LRV, r})$, with $J_{\LRV, r}$ as defined in Theorem~\ref{thm:calibration}. The normalized boundary-strip cluster scores $U_1, \dots, U_G$ of Corollary~\ref{cor:cliff} (defined in its proof in the Supplement) converge jointly in distribution to independent mean-zero Gaussian vectors with positive definite covariance matrices. Central limit theorems of this type are available for strongly mixing stationary random fields under stochastic spatial designs: \citet[][Theorem~4.1]{lahiri2004asymptotic} prove it for regression estimators with a fixed number of non-random regressors, under mixing coefficients indexed by distance and volume, building on \citet{lahiri2003clt}. We do not verify those conditions for growing $p_n$, random covariates, the mixing coefficients of Assumption~\ref{ass:A2} and the cluster scores of Corollary~\ref{cor:cliff}, and therefore state the limit as an assumption.
+\end{assumption}
+
+\subsection{Main Theorems, Corollaries, Lemma, and Proposition}
+\label{subsec:main_theorems}
+
+\begin{theorem}[Spatial GEB Partition \& Boundary Recovery Consistency]
+\label{thm:geb}
+Suppose Assumptions~\ref{ass:A1}--\ref{ass:A3} hold with $\kappa_n$ in \eqref{eq:kappa_n}, $\gamma_n = \frac{1}{2} c_{0,n}(p_{\mathrm{geb}} + 1)\log n_C$, $h_{\mathrm{grid}, n} \to 0$ with $n h_{\mathrm{grid}, n} = o(\gamma_n)$, $Q_n \le C n^{\alpha_Q}$ ($\alpha_Q \in (0, 1]$), and fractional trimming $n_{\min} \ge c_{\mathrm{trim}} n_C$. Define
+\[
+\overline{\kappa}_{\mathrm{spat}, n} := \max_{1 \le r \le R^*}
+\max\!\left\{\frac{\tau_{\LRV, \mathrm{mean}, r, n}^2}{\sigma_{\mathrm{tot}, r}^2}, \;
+\frac{\tau_{\LRV, \mathrm{var}, r, n}^2}{2\sigma_{\mathrm{tot}, r}^4}\right\} \asymp \kappa_n,
+\]
+where $\tau_{\LRV, \mathrm{mean}, r, n}^2$ and $\tau_{\LRV, \mathrm{var}, r, n}^2$ are the largest variances of the unit-norm scores $\sum_i v_i z_i$ and $\sum_i v_i (z_i^2 - \sigma_{\mathrm{tot}, r}^2)$ of Supplement Lemma~S1.3(ii).
+\begin{enumerate}[leftmargin=1.5em]
+\item[(i)] \emph{(Boundary Detection \& Linear Cut Rate):} Whenever $\gamma_n / n \to 0$ (holding when $\kappa_n \log n / n \to 0$ and $c_{0,n} = O(\kappa_n)$), every true split of $\mathcal{P}^*$ is detected w.p.\ $\to 1$, with $\hat{d} = d^*$ and
+\[
+|\hat{c} - c^*| = O_p\!\left(\frac{\kappa_n}{n} + h_{\mathrm{grid}, n}\right).
+\]
+\item[(ii)] \emph{(Asymptotic Zero Over-Splitting Rate Threshold Across All $\alpha_Q \in (0, 1]$):} Let $C_{\mathrm{over}}(\eta_{\mathrm{mom}}) := \frac{9}{4} e^{2+\eta_{\mathrm{mom}}}(4+\eta_{\mathrm{mom}})^2$ be the \citet{nagaev1979large} blocking constant in Supplement Lemma~S1.3. For sufficiently large $n$ satisfying the asymptotic rate inequality
+\[
+c_{0,n} + 1 > \frac{8 C_{\mathrm{over}}(\eta_{\mathrm{mom}})}{\eta_{\mathrm{mom}}}\,
+\overline{\kappa}_{\mathrm{spat}, n}\, \frac{\log\log n}{\log n}
+\]
+(or under the looser union-bound rate $c_{0,n} + 1 > 2 C_{\mathrm{over}}(\eta_{\mathrm{mom}})\overline{\kappa}_{\mathrm{spat}, n}\alpha_Q$), Spatial GEB makes zero false splits on homogeneous cells w.p.\ $\to 1$, yielding $|\hat{\mathcal{P}}| = R^*$ and $\max_r \vol(\hat{C}_r \triangle C_r^*) = O_p(\kappa_n / n + h_{\mathrm{grid}, n})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Split Penalty Scaling, Continuous Chaining, and Finite-Sample Rate Gap]
+\label{rem:geb_penalty}
+Extending \citet{sha2026geb} to dependent spatial fields via Stirling's formula shows that $\Delta_{\NIG}$ natively contributes $\frac{1}{2}(p_{\mathrm{geb}}+1)\log n_C$, while continuous M\'oricz chaining over $N_{\mathrm{net}} = \lceil (\log n)^{4/\eta_{\mathrm{mom}}} \rceil$ net points tightens the null supremum from $\alpha_Q \log n$ down to $O(\overline{\kappa}_{\mathrm{spat}, n}\log\log n)$ for all $\alpha_Q \in (0, 1]$ (with sub-Gaussian Bernstein truncation asymptotically lowering $\frac{9}{4}e^{2+\eta_{\mathrm{mom}}}(4+\eta_{\mathrm{mom}})^2$ toward $9$). Crucially, Theorem~\ref{thm:geb}(ii) is an asymptotic rate result for large $n$: the conservative Nagaev/chaining constant $8 C_{\mathrm{over}}(\eta_{\mathrm{mom}})/\eta_{\mathrm{mom}}$ yields a threshold exceeding $2{,}200\,\overline{\kappa}_{\mathrm{spat}, n}$ at $n = 1{,}600$, far above the practical BIC-scale penalty $c_0 + 1 = 2.5$ ($c_0 = 1.5$). In finite samples, $c_0 = 1.5$ intentionally permits bounded variance-reducing splits inside smooth non-quadratic trends, which Corollary~\ref{cor:cliff} immediately treats as smooth seams ($s_{\mathrm{cliff}} \to 0$). Conversely, if a true regime boundary has continuous mean and equal total variance ($\Delta_{\mathrm{bnd}} = 0$ in \eqref{eq:bnd_kl}), differing only in slope, the residual loss scales as $\Omega(n_C |\Delta_c|^3)$ and the cut rate softens to $O_p((\kappa_n / n)^{1/3} + h_{\mathrm{grid}, n})$.
+\end{remark}
+
+\begin{corollary}[Smooth-Controlled \v{S}id\'ak BCH Cliff Consistency]
+\label{cor:cliff}
+Suppose Assumptions~\ref{ass:A1}--\ref{ass:A3}, \ref{ass:A6}, and \ref{ass:A8} hold for the strip model \eqref{eq:strip_reg} (including the $q_{\mathrm{seg}} - 1$ segment main effects $\{\gamma_k\}_{k=2}^{q_{\mathrm{seg}}}$). Consider any accepted split $(\hat{d}, \hat{c})$ that either (a) converges to a true boundary $(d^*, c^*)$ with $|\hat{c} - c^*| = o_p(h_n (H_n A_n)^{-1/2})$ or (b) lies inside a homogeneous smooth region where $\Delta\mu \equiv 0$ ($\bar{\delta}_k \equiv 0$ for all $k \in \{1, \dots, q_{\mathrm{seg}}\}$). Under either fixed $G_n \equiv G \ge 3$ (under Assumption~\ref{ass:A6}(ii)(a)) or growing $G_n / \log n \to \infty$ ($A_n / G_n \to \infty$, $n_s / (G_n d_{\perp, n}) \to \infty$ under Assumption~\ref{ass:A6}(ii)(b)):
+\begin{enumerate}[leftmargin=1.5em]
+\item[(i)] \emph{(Hard Cliff: Constant or Sign-Changing Jumps, $\max_k |\bar{\delta}_k| > 0$):} We obtain $(T_{k^*}^{\mathrm{BCH}})^2 \asymp_p \bar{\delta}_{k^*}^2 \min(G_n,\allowbreak A_n^{2-\gamma_{\mathrm{strip}}}) \pto \infty$, so $p_{\mathrm{cliff}}^{\mathrm{BCH}} / \alpha_{n_s} \pto 0$ whenever $\rho_n =\allowbreak o(A_n^{(2-\gamma_{\mathrm{strip}})(G - 2)})$ under~(A6)(ii)(a) or $G_n / \log n \to \infty$ under~(A6)(ii)(b); hence $s_{\mathrm{cliff}} \pto 1$ and $h_{\mathrm{eff}} \pto 0$.
+\item[(ii)] \emph{(Smooth Seam, $\Delta\mu \equiv 0$, $\bar{\delta}_k = 0$ for all $k$):} Segment main effects $\{\gamma_k\}_{k=2}^{q_{\mathrm{seg}}}$ ensure within-segment left-versus-right symmetry across $u_{i,d} = 0$, while Legendre perpendicular controls and parallel/cross terms reduce smooth bias to $O(d_{\perp, n}^{-s_\perp} + h_n^2 + \|\partial_{\hat{d}}\partial_\perp^2\tilde{\mu}\|_\infty h_n) = o(A_n^{-1+\gamma_{\mathrm{strip}}/2})$, so $(T_k^{\mathrm{BCH}})^2 = O_p(1)$ for every $k$ and $p_{\mathrm{cliff}}^{\mathrm{BCH}} = \Omega_p(1)$. Because $\alpha_{n_s} \to 0$, $p_{\mathrm{cliff}}^{\mathrm{BCH}} / \alpha_{n_s} \pto +\infty$, yielding $s_{\mathrm{cliff}} \pto 0$ and $h_{\mathrm{eff}} / h_n \pto 1$.
+\end{enumerate}
+Because consistent detection of arbitrary sign-changing jumps under Assumption~\ref{ass:A6}(ii)(b) requires $G_n / \log n \to \infty$, capping clusters at $G_n \le G_{\max} = 8$ with $q_{\mathrm{seg}} = 2$ in practice yields partial finite-sample power on boundaries that reverse sign within a single segment.
+\end{corollary}
+
+\begin{theorem}[Non-Gaussian LOO Empirical CDF Convergence \& Tail Calibration]
+\label{thm:mgp_conv}
+Suppose Assumptions~\ref{ass:A1}--\ref{ass:A5} and \ref{ass:A7} hold within cell $r$.
+\begin{enumerate}[leftmargin=1.5em]
+\item[(a)] \emph{(Uniform Empirical CDF Convergence):} Under $n_{\LOO, n} / \kappa_n \to \infty$ and Assumption~\ref{ass:A4} ($m_n^2 \|\hat{\theta}_r - \theta_r^*\|_2 \pto 0$), letting $\bar{F}_{u,r}(t) := \E[\Ind\{u_i^* \le t\}]$ be the design-averaged stationary standardized LOO CDF from Supplement Lemma~S1.4,
+\[
+\sup_{t \in \mathbb{R}} \big|\hat{F}_{u, r}(t) - \bar{F}_{u, r}(t)\big| \pto 0,
+\qquad
+\sup_{t \in \mathbb{R}} \big|\hat{F}_{u, r}^{(b)}(t) - \bar{F}_{u, r}(t)\big| \pto 0,
+\]
+and $\hat{\sigma}_r^{2,(b)} \pto \sigma_r^{*2}$ (with $\bar{F}_{u,r} \equiv F_{\varepsilon, r}$ in Regime~M2 when $m_n \to \infty, m_n/\rho_n \to 0$).
+\item[(b1)] \emph{(Design-Averaged Marginal Tail Calibration: Fixed $m$ or Growing $m_n$, Non-Gaussian $\varepsilon$):} Here $\bar{F}_{u,r}$ is integrated over the spatial design density $f_{\mathrm{des}}$ of Assumption~\ref{ass:A3}(i) (reducing to the fixed-geometry CDF on regular lattices) under proportional stratified LOO allocation (or inverse-probability weighting) in Assumption~\ref{ass:A7}(ii). For an interior test site $s_0 \in A_n C_r^*$ drawn independently from the same spatial design as $\mathcal{I}_{\LOO, r}$ and any $\tau \in (0, 1)$, as $n \to \infty$ and $B \to \infty$, the upper quantile $\hat{q}_{1-\tau}(s_0)$ of \eqref{eq:y_draw} satisfies $\Prob(Y(s_0) > \hat{q}_{1-\tau}(s_0)) \to \tau$ marginally over $(s_0, \mathcal{D}_n)$. (Regular-grid test evaluations in Section~\ref{sec:simulations} probe robustness outside this random-design sampling assumption.)
+\item[(b2)] \emph{(Conditional Exceedance Consistency):} When either (i) $\varepsilon$ is Gaussian (any fixed $m \ge 1$) or (ii) Regime~M2 holds with $m_n \to \infty$ and $m_n / \rho_n \to 0$ (arbitrary non-Gaussian $\varepsilon$),
+\[
+\hat{\Prob}\big(Y(s_0) > q \mid \mathcal{D}_n\big)
+- \Prob\big(Y(s_0) > q \mid s_0, \mathcal{N}_{m_n}(s_0)\big) \pto 0
+\qquad \forall q \in \mathbb{R}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Asymptotic Calibration of Spatial-Block Bagged Predictive Posteriors]
+\label{thm:calibration}
+Suppose Assumptions~\ref{ass:A1}--\ref{ass:A8} hold under the core estimator ($T_{\mathrm{mgp}} = 0$, $\Sigma_{\mathrm{mgp}, r} \equiv 0$) and condition on the consistent partition of Theorem~\ref{thm:geb} with $h_{\mathrm{grid}, n} = o(A_n^{-1})$. Define $H_r := \lim_{n\to\infty} n_r^{-1}\E[\Phi_r^\top \Phi_r]$, $J_{\LRV, r} := \lim_{n\to\infty} (n_r \kappa_n)^{-1}\Cov(\sum_{i \in C_r^*} \phi_r(s_i) z_i)$, and $\Sigma_{\mathrm{block}, r} := H_r^{-1} J_{\LRV, r} H_r^{-1}$. Because $p_n^2 \log n = o(M_{n,r})$, $c_{\mathrm{df}, r}$ in \eqref{eq:df_scale} satisfies $c_{\mathrm{df}, r} \pto 1$.
+\begin{enumerate}[leftmargin=1.5em]
+\item[(a)] \emph{(Areal Linear Functionals: Spatial-Block Sandwich Theorem):} For any contrast $a \in \mathbb{R}^{p_n}$ with $a^\top \Sigma_{\mathrm{block}, r} a > 0$ and $\theta_r = a^\top \beta_r^*$, unconditionally $\sqrt{n_r/\kappa_n}(\hat{\theta}_r - \theta_r) \dto \mathcal{N}(0, a^\top \Sigma_{\mathrm{block}, r} a)$ by Assumption~\ref{ass:A8}, while conditional on $\mathcal{D}_n$,
+\[
+\sqrt{\frac{n_r}{\kappa_n}}\big(\theta_r^{(b)} - \hat{\theta}_r\big)
+\dto \mathcal{N}\big(0, \, a^\top \Sigma_{\mathrm{block}, r} a\big)
+\qquad \mathrm{in\ probability}.
+\]
+Hence the equal-tailed $(1-\alpha)$ credible interval $\mathcal{C}_{1-\alpha}^{\mathrm{mean}}$ achieves asymptotic calibration: $\lim_{n \to \infty} \Prob(a^\top \beta_r^* \in \mathcal{C}_{1-\alpha}^{\mathrm{mean}}) = 1 - \alpha$.
+\item[(b)] \emph{(Pointwise Latent Surface \& Observation Calibration):} At any interior point $s_0 \in A_n C_r^*$, under \eqref{eq:f_draw}--\eqref{eq:y_draw},
+\begin{align*}
+\Var_b\big(f^{(b)}(s_0) \mid \mathcal{D}_n\big)
+&= v_0(s_0; \hat{\theta}_r)^\top \Cov_b\big(\beta_r^{(b)} \mid \mathcal{D}_n\big) v_0(s_0; \hat{\theta}_r) \\
+&\quad + \E_b\big[\hat{\sigma}_r^{2,(b)} \mid \mathcal{D}_n\big]\, d_{0,r}^{\mathrm{lat}}(\hat{\theta}_r)
+\end{align*}
+asymptotically matches $\E[(f(s_0) - \hat{f}_r(s_0))^2]$ to first order: the difference is $O(\kappa_n / n_r)$ (cross term between trend error and kriging error) plus the $o_p(1)$ plug-in error, both negligible relative to $\sigma_r^{*2} d_{0,r}^{\mathrm{lat}}(\theta_r^*)$. This expression contracts smooth spatial trend uncertainty to $\frac{\eta_r^*}{m_n+\eta_r^*}\Phi_{\mathrm{spat}, r}(s_0)$ in the local dense limit ($\rho_n \to \infty$ or $m_n/\rho_n \to 0$) while preserving full covariate variance via $v_{0,\mathrm{cov}} = X_{\mathrm{cov}}(s_0) - X_{\mathrm{cov}, \mathcal{N}}^\top b_r$. Observation intervals satisfy $\lim_{n\to\infty}\Prob(Y(s_0) \in \mathcal{C}_{1-\alpha}^Y(s_0)) = 1 - \alpha$ by Theorem~\ref{thm:mgp_conv}. Latent intervals satisfy $\liminf_{n\to\infty}\Prob(f(s_0) \in \mathcal{C}_{1-\alpha}^f(s_0)) \ge 1 - \alpha$ whenever (i) $\varepsilon$ is Gaussian (any fixed $m \ge 1$) or (ii) $m_n \to \infty$ with $m_n / \rho_n \to 0$ in Regime~M2 (whereas fixed-$m$ non-Gaussian $\varepsilon$ carries an $O(m^{-1/2})$ excess-kurtosis residual).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Doubly Asymptotic Calibration in $L_n / \ell_r^*$ and $p_n / M_{n,r}$]
+\label{rem:double_asymp}
+Theorem~\ref{thm:calibration}(a) is doubly asymptotic in both the physical block-to-range ratio $L_n / \ell_r^* \to \infty$ (governing cross-block boundary covariance decay in Supplement Lemma~S1.2(ii)) and the parameter-to-block ratio $p_n / M_{n,r} \to 0$ (governing block covariance estimation and $c_{\mathrm{df}, r} \to 1$). Section~\ref{subsec:sim_goal12} (Goal~1) evaluates this finite-sample behavior across expanding domains $A \in \{20, 40, 60, 120\}$.
+\end{remark}
+
+\begin{remark}[Finite-$m$ Pointwise Latent Intervals Under Skewed $\varepsilon$]
+\label{rem:finite_m}
+Observation intervals $\mathcal{C}_{1-\alpha}^Y(s_0)$ remain asymptotically calibrated for any fixed $m \ge 1$ under skewed or heavy-tailed $\varepsilon$ via weighted empirical LOO quantile inversion (Theorem~\ref{thm:mgp_conv}(b1)). For latent $f(s_0)$, normality of $b_0^\top \varepsilon_{\mathcal{N}}$ requires either Gaussian $\varepsilon$ or growing $m_n \to \infty$ with $m_n / \rho_n \to 0$; at fixed $m = 16$ with heavy-tailed innovations, latent coverage incurs a bounded $O(m^{-1/2})$ excess-kurtosis gap (empirically $96.0\%$--$97.2\%$ across Suites~1--4 in Table~\ref{tab:suite3_tail} and Supplement Tables~S2--S4).
+\end{remark}
+
+\begin{corollary}[Regional Variance Decomposition Identity Under Joint Sequential Draws]
+\label{cor:regional}
+Let $\mathcal{R} = \{s_{0,1}, \dots, s_{0, n_{\mathcal{R}}}\} \subset A_n C_r^*$ with realized regional mean $\bar{f}(\mathcal{R}) := n_{\mathcal{R}}^{-1} \sum_{j=1}^{n_{\mathcal{R}}} f(s_{0,j})$, $\bar{v}_{0, \mathcal{R}}(\theta) := n_{\mathcal{R}}^{-1} \sum_{j=1}^{n_{\mathcal{R}}} v_0(s_{0,j}; \theta)$, and hybrid sequential Vecchia covariance $\Sigma_{\mathrm{seq}}(\theta) = (I_{n_{\mathcal{R}}} - C_{\mathrm{te}}(\theta))^{-1} \diag(d^{\mathrm{seq}}(\theta)) (I_{n_{\mathcal{R}}} - C_{\mathrm{te}}(\theta))^{-\top}$. Under \eqref{eq:seq_copula}--\eqref{eq:f_draw}, the joint sequential draws satisfy the variance decomposition identity
+\begin{equation}
+\label{eq:regional_decomp}
+\bar{f}^{(b)}(\mathcal{R}) - \hat{\bar{f}}(\mathcal{R})
+= \bar{v}_{0, \mathcal{R}}(\hat{\theta}_r)^\top \big(\beta_r^{(b)} - \hat{\beta}_r\big)
++ \frac{1}{n_{\mathcal{R}}} \sum_{j=1}^{n_{\mathcal{R}}} \tilde{w}_r^{(b)}(s_{0,j}),
+\end{equation}
+with conditional posterior variance
+\begin{align*}
+\Var_b\big(\bar{f}^{(b)}(\mathcal{R}) \mid \mathcal{D}_n\big)
+&= \bar{v}_{0, \mathcal{R}}(\hat{\theta}_r)^\top \Cov_b\big(\beta_r^{(b)} \mid \mathcal{D}_n\big)\bar{v}_{0, \mathcal{R}}(\hat{\theta}_r) \\
+&\quad + \E_b\big[\hat{\sigma}_r^{2,(b)} \mid \mathcal{D}_n\big]\, n_{\mathcal{R}}^{-2}\mathbf{1}^\top \Sigma_{\mathrm{seq}}(\hat{\theta}_r)\mathbf{1}.
+\end{align*}
+Rather than serving as a standalone fixed-$m$ regional calibration theorem, this identity eliminates raw $\Phi_r$ over-dispersion, prevents $n_{\mathcal{R}}^{-1}$ variance collapse under independent draws, and matches the joint conditional GP residual covariance $n_{\mathcal{R}}^{-2}\mathbf{1}^\top \Sigma_{\mathrm{post}}(\theta_r^*)\mathbf{1}$ asymptotically as $(m_{\mathrm{tr}}, m_{\mathrm{te}})$ grows.
+\end{corollary}
+
+\begin{lemma}[Comonotonic Seam Upper Bound \& Quantile Additivity]
+\label{lem:comonotonic}
+At any seam site $s_0$ with smooth weights $(\psi, 1 - \psi)$, $\psi \in [0, 1]$, sharing $(\xi_k^{(b)}, \zeta_k^{(b)}) \sim \mathcal{N}(0, 1)^{\otimes 2}$ across leaves $L$ and $R$ yields the Fr\'echet--Hoeffding comonotonic upper bound on cross-leaf innovation covariance rather than modeling cross-partition field correlation:
+\begin{enumerate}[leftmargin=1.5em]
+\item[(i)] Conditionally on $\{(\beta_r^{(b)}, \hat{\sigma}_r^{2,(b)})\}_{r \in \{L, R\}}$ and $\mathcal{D}_n$, $\tilde{w}_L^{(b)}(s_0)$ and $\tilde{w}_R^{(b)}(s_0)$ have correlation $+1$ at step~$1$ (and positive comonotonic coupling via shared $\xi_j^{(b)}$ for $k \ge 2$), giving blended marginal standard deviation $\psi s_{\mathrm{lat}, L}^{(b)} + (1-\psi)s_{\mathrm{lat}, R}^{(b)}$, whose variance exceeds that of independent draws by $2\psi(1-\psi)s_{\mathrm{lat}, L}^{(b)} s_{\mathrm{lat}, R}^{(b)}$ (strictly positive for $\psi \in (0, 1)$). Unconditionally over $\{(\beta_r^{(b)}, \hat{\sigma}_r^{2,(b)})\}$, the law of total variance separates coarse halo-correlated variance from the comonotonic fine expectation.
+\item[(ii)] At a marginal query point where the two ranks coincide, $U_{0,L}^{(b)} = U_{0,R}^{(b)} = U_0^{(b)}$ (by \eqref{eq:seq_copula} this requires $d_{0,L}^{\mathrm{lat}}/\hat{\eta}_L = d_{0,R}^{\mathrm{lat}}/\hat{\eta}_R$; in general the ranks are positively dependent but not equal, and the identity is then an approximation), the blended observation innovation $Z_{\mathrm{obs}}^{\mathrm{como}}(s_0)$ satisfies exact conditional quantile additivity for every $\tau \in (0, 1)$ \citep{dhaene2002concept}:
+\[
+Q_{Z_{\mathrm{obs}}^{\mathrm{como}}(s_0)}\big(\tau \mid \{\beta_r^{(b)}, \hat{\sigma}_r^{2,(b)}, \hat{F}_{u,r}^{(b)}\}, \mathcal{D}_n\big)
+= \psi s_{\mathrm{obs}, L}^{(b)} (\hat{F}_{u, L}^{(b)})^{-1}(\tau)
++ (1 - \psi) s_{\mathrm{obs}, R}^{(b)} (\hat{F}_{u, R}^{(b)})^{-1}(\tau).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proposition}[Failure of Unbagged and i.i.d.-Bagged Ablations Under Spatial Dependence]
+\label{prop:bagging_failure}
+Let $J_{\mathrm{iid}, r} := \sigma_{\mathrm{tot}, r}^2 H_r$. Whenever positive spatial dependence holds in direction $a \in \mathbb{R}^{p_n}$ (with $\tilde{a} := H_r^{-1} a$: $\tilde{a}^\top J_{\LRV, r} \tilde{a} > \lim_n \kappa_n^{-1} \tilde{a}^\top J_{\mathrm{iid}, r} \tilde{a}$; in M2 this reads $\tilde{a}^\top J_{\LRV, r} \tilde{a} > 0$, which excludes spatially unstructured covariate directions):
+\begin{enumerate}[leftmargin=1.5em]
+\item[(i)] Unbagged plug-in/RLS (\texttt{bagging = "none"}) has normalized variance $a^\top \Sigma_{\mathrm{mgp}, r} a$ ($0$ when $T_{\mathrm{mgp}} = 0$, and $< a^\top \Sigma_{\mathrm{block}, r} a$ whenever correlation inflation exceeds the optional RLS ratio), giving $\lim_{n\to\infty}\Prob(\theta_r \in \mathcal{C}_{1-\alpha}^{\mathrm{unbag}}) < 1 - \alpha$.
+\item[(ii)] i.i.d.-Bagged ablation (\texttt{bagging = "iid"}, $T_{\mathrm{mgp}} = 0$) has normalized asymptotic variance
+\[
+\lim_{n\to\infty} \kappa_n^{-1} a^\top H_r^{-1} J_{\mathrm{iid}, r} H_r^{-1} a < a^\top \Sigma_{\mathrm{block}, r} a,
+\]
+yielding strict under-coverage $\lim_{n\to\infty}\Prob(\theta_r \in \mathcal{C}_{1-\alpha}^{\mathrm{iid}}) < 1 - \alpha$ (collapsing to $0$ in M2 for such directions).
+\end{enumerate}
+\end{proposition}
+
+\subsection{Theory-vs.-Implementation Mapping and Traceability Tables}
+\label{subsec:mapping_tables}
+
+To make every finite-sample approximation explicit, Table~\ref{tab:theory_impl} contrasts the diverging asymptotic conditions required in Section~\ref{subsec:main_theorems} with the default finite-sample settings in \texttt{bspmgp}~v0.4.0 and \texttt{sim\_\allowbreak cpp/\allowbreak sbbpp\_\allowbreak engine.cpp}, while Table~\ref{tab:traceability} maps each main equation and theoretical result to its R function, C++ routine, and automated \texttt{testthat} verification suite.
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Theory-vs.-implementation mapping separating diverging asymptotic conditions in Theorems~\ref{thm:geb}--\ref{thm:calibration} and Corollary~\ref{cor:cliff} from default finite-sample settings in the companion base-R package \texttt{bspmgp}~v0.4.0 and OpenMP C++17 simulation harness \texttt{sim\_\allowbreak cpp/\allowbreak sbbpp\_\allowbreak engine.cpp}. Column~``Asymptotic Requirement'' gives theoretical divergence or rate conditions; column~``Finite-Sample Default'' lists solver settings used in Sections~\ref{sec:simulations}--\ref{sec:ghcn_protocol}; column~``Remark / Impact'' flags finite-sample gaps and implementation notes.}
+\label{tab:theory_impl}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Component & Asymptotic Requirement & Finite-Sample Default & Remark / Impact \\
+\midrule
+Spatial mixing (A2) & Assumed (A2-M) for non-Gaussian $\varepsilon$ & Mat\'ern-$3/2$ + $\tau_r^2 > 0$ & Derived (Gaussian); assumed (non-Gaussian) \\
+GEB depth $d_{\max}$ & Finite true depth $D^* \le d_{\max}$ & \texttt{max\_depth = 3} & At most $8$ leaves per tree \\
+GEB grid $Q_n$ & $Q_n \to \infty$, $Q_n \le C n^{\alpha_Q}$ & \texttt{grid\_q = 19} & Coarse mesh $\approx 0.05$ \\
+GEB step $h_{\mathrm{grid}, n}$ & $h_{\mathrm{grid}, n} = o(\gamma_n / n)$ & \texttt{J\_fine = 5} ($h_{\mathrm{grid}} = 0.01$) & Fixed $0.01$ step floor \\
+GEB penalty $c_{0,n}$ & $c_{0,n}+1 > \frac{8 C_{\mathrm{over}}(\eta_{\mathrm{mom}})}{\eta_{\mathrm{mom}}}\overline{\kappa}_{\mathrm{spat}, n}\frac{\log\log n}{\log n}$ & \texttt{c0 = 1.5} ($\frac{1}{2} c_0 (p_{\mathrm{geb}}+1)\log n_C$) & Rate only ($>2{,}200\,\overline{\kappa}$ at $n=1{,}600$); Cor.~\ref{cor:cliff} smooths \\
+Trimming $c_{\mathrm{trim}}$ & $n_L, n_R \ge n_{\min} \ge c_{\mathrm{trim}} n_C$ & \texttt{max(100, floor(0.05*n\_C))} & Deterministic fractional trimming \\
+Strip width $h_n$ & $h_n \asymp A_n^{-\gamma_{\mathrm{strip}}}$, $\gamma_{\mathrm{strip}} \in (2/3, 1)$ & \texttt{h\_halo = 0.08} & $(2/5, 1)$ if $\partial_{\hat{d}}\partial_\perp^2\tilde{\mu}=0$ \\
+Legendre $d_\perp$ & $d_{\perp, n}^{-s_\perp} = o(A_n^{-1+\gamma_{\mathrm{strip}}/2})$ & \texttt{d\_perp = 4} ($P_0$--$P_3$ + $\gamma_k$) & Cancels smooth perp.\ bias within $S_k$ \\
+Seg./clust.\ $q_{\mathrm{seg}}, G_n$ & $q_{\mathrm{seg}} \ge 1$; const.\ $S_k$: $G \ge 3$; vary: $G_n/\log n \to \infty$ & \texttt{q\_seg = 2}, \texttt{G\_max = 8} & Partial power on sign flips under $G \le 8$ \\
+Threshold $\alpha_{n_s}$ & $\alpha_{n_s} = \min(\alpha_{\max}, c_{\mathrm{cal}} n_s^{-1/2}) \to 0$ & \texttt{alpha\_max = 0.02, c\_cal = 0.25} & Continuous score; no hard threshold \\
+Vecchia est.\ $n_{\mathrm{est}}$ & $n_{\mathrm{est}} \to \infty$, $m_n^2 \|\hat{\theta}_r - \theta_r^*\|_2 \pto 0$ & \texttt{min(n\_r, 400)}, $6^2 + 3^2$ grid & $O(1)$ optimization cap \\
+Neighbors $m_{\mathrm{tr}}, m_{\mathrm{te}}$ & Fixed $m$ (marg.\ $Y$) or $m_n/\rho_n \to 0$ & \texttt{m\_nn = 16, m\_te = 16} & Joint sequential covariance \\
+LOO cap $n_{\LOO, r}$ & $n_{\LOO, n} / \kappa_n \to \infty$, prop.-stratified / IPW & \texttt{min(n\_r, 1200)} (uncapped option in the C++ engine) & $\approx 1200^{-1/2}$ CDF precision \\
+Blocks $M_{n,r}$ & $L_n \to \infty$, $p_n^2 \log n = o(M_{n,r})$ & \texttt{n\_blocks\_1d = 6} ($M=36$) + $c_{\mathrm{df}, r}$ & $c_{\mathrm{df}, r} > 1$: DOF bootstrap (MGP at $c_{\mathrm{df}}=1$) \\
+Quantile rule & $B \to \infty$ ensemble limit & Weibull type-6, $p(B+1)$ & Unbiased tail plotting ranks \\
+RLS $T_{\mathrm{mgp}}$ & $T_{\mathrm{mgp}} = 0$ ($\Sigma_{\mathrm{mgp}, r} \equiv 0$) & \texttt{T\_mgp = 0} (\texttt{200} ablation) & No double-counting \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\caption{Equation-to-code-to-test traceability matrix mapping each main mathematical equation and theoretical result across the base-R package (\texttt{bspmgp/R/}), the OpenMP C++17 simulation harness (\texttt{sim\_\allowbreak cpp/\allowbreak sbbpp\_\allowbreak engine.cpp}), and automated unit/parity suites (\texttt{bspmgp/tests/testthat/}). Automated parity checks in \texttt{test-cpp-parity.R} verify agreement between R and C++17 on a deterministic 2-leaf, 40-test-point fixture to relative tolerances of $10^{-6}$--$10^{-7}$.}
+\label{tab:traceability}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Eq.\ / Result & R Function (\texttt{bspmgp/R/}) & C++ Routine (\texttt{sbbpp\_engine.cpp}) & Test File (\texttt{tests/testthat/}) \\
+\midrule
+\eqref{eq:nig_loglik}, Thm.~\ref{thm:geb} & \texttt{nig\_marginal\_loglik}, \texttt{fit\_spatial\_geb} & \texttt{nig\_marginal\_loglik\_subset} & \texttt{test-cpp-parity.R} \\
+\eqref{eq:strip_reg}--\eqref{eq:s_cliff}, Cor.~\ref{cor:cliff} & \texttt{compute\_boundary\_cliff\_stats} & \texttt{compute\_bch\_cliff\_stats} & \texttt{test-spatial-geb.R}, \texttt{cpp-parity} \\
+\eqref{eq:nngp_loo}, Thm.~\ref{thm:mgp_conv} & \texttt{estimate\_vecchia\_params}, \texttt{nngp\_krige\_point} & \texttt{nngp\_krige\_point\_fast} & \texttt{test-vecchia-nngp.R}, \texttt{cpp-parity} \\
+\eqref{eq:df_scale}--\eqref{eq:bagged_u}, Thm.~\ref{thm:calibration}(a) & \texttt{make\_spatial\_blocks}, \texttt{fit\_rls\_mgp\_cell} & \texttt{fit\_cell\_bsp} & \texttt{test-bsp-mgp.R}, \texttt{cpp-parity} \\
+\eqref{eq:v0_def}--\eqref{eq:y_draw}, Thm.~\ref{thm:calibration}(b), Cor.~\ref{cor:regional} & \texttt{build\_hybrid\_seq\_vecchia\_cache}, \texttt{predict\_bsp\_mgp} & \texttt{predict\_bsp\_joint} & \texttt{test-vecchia-nngp.R}, \texttt{bsp-mgp} \\
+Lem.~\ref{lem:comonotonic} & \texttt{smooth\_quintic\_step}, \texttt{geb\_leaf\_weights} & \texttt{smooth\_quintic\_step} & n/a \\
+Prop.~\ref{prop:bagging_failure} & \texttt{compute\_winkler\_score}, \texttt{areal\_summary} & \texttt{winkler95}, \texttt{run\_goal1\_thm3a} & n/a \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =============================================================================
+\section{ADEMP Monte Carlo Simulation Study}
+\label{sec:simulations}
+% =============================================================================
+
+We structure our simulation evaluation strictly around the ADEMP framework \citep[Aims, Data-Generating Mechanisms, Estimands, Methods, Performance Measures;][]{morris2019using}, using our OpenMP C++17 verification harness (\texttt{sim\_\allowbreak cpp/\allowbreak sbbpp\_\allowbreak engine.cpp}) verified 1-to-1 against \texttt{bspmgp}~v0.4.0 via \texttt{test-cpp-parity.R}. Every reported metric, Monte Carlo standard error (MCSE), interval width, width-to-calibration ratio ($W/\mathrm{cal}$), and Winkler 95\% interval score \citep{gneiting2007strictly} is written directly to committed CSV files in \texttt{results/\allowbreak sim\_*.csv} with run metadata in \texttt{results/\allowbreak sim\_run.log}.
+
+\subsection{ADEMP Protocol Design}
+\label{subsec:ademp_design}
+
+\paragraph{Aims.}
+The simulation program pursues four distinct goals:
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Goal 1 (Theorem~\ref{thm:calibration}(a) Mixed-Domain Verification, $R=500$, $B=999$):} Evaluate finite-sample and large-domain calibration of regional mean $\bar{\mu}_r$ and covariate slope $\beta_{\mathrm{cov}}$ inside Assumptions~\ref{ass:A1}--\ref{ass:A7} as domain size $A_n \in \{20, 40, 60, 120\}$ grows at fixed density $\rho_n = 1.0$ (Regime~M1). This is paired with an explicit Stage-1 Spatial GEB check ($R=200$ at $A \in \{20, 40, 60\}$) verifying Theorem~\ref{thm:geb}(ii) on single-regime null-boundary domains.
+\item \textbf{Goal 2 (Proposition~\ref{prop:bagging_failure} Factorial Collapse, $R=500$, $B=999$):} Test spatial-block bagging (with active $c_{\mathrm{df}}$ and fixed $c_{\mathrm{df}}=1$) versus i.i.d.\ bagging across $n \in \{800, 1600, 3200\}$, block-to-range ratios $L/\ell \in \{1.0, 3.0, 6.0\}$, and Gaussian versus $t_6$ errors on a fixed domain ($A=36$, $M_{1\mathrm{d}} = 6$, $M=36$). This factorial design demonstrates both mixed-domain density collapse (Regime~M2) and the breakdown when $L/\ell = 1.0$ violates block-to-range separation.
+\item \textbf{Goal 3 (Nonstationary \& Heavy-Tail Stress Suites 1--4, $R=500$, $B=399$):} Stress-test partition recovery, BCH cliff classification, joint areal prediction, seam smoothness, covariate coverage (decomposing $c_{\mathrm{df}}$ vs.\ spatial blocking), and extreme right-tail calibration under conditions \emph{explicitly outside} Assumptions~\ref{ass:A1} and \ref{ass:A7}(i).
+\item \textbf{CONUS Benchmark ($R=100$, $B=399$) \& Scaling ($R=10$, $B=399$):} Evaluate $n=10{,}000$ multi-regime hydroclimate prediction under random holdout and contiguous watershed block CV, and measure wall-clock scaling to $n=25{,}000$ for both capped ($n_{\LOO} \le 1200$) and uncapped ($n_{\LOO} = n_r$) LOO settings.
+\end{enumerate}
+
+\paragraph{Data-Generating Mechanisms.}
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Goal~1:} Training sites are uniform on $[0, A]^2$ for $A \in \{20, 40, 60, 120\}$ ($n = A^2 \in \{400,\allowbreak 1{,}600,\allowbreak 3{,}600,\allowbreak 14{,}400\}$), evaluated on a $15 \times 15$ test grid with fresh $\mathcal{N}(0, 1)$ covariates, with physical Mat\'ern-$3/2$ $(\sigma, \ell, \tau) =\allowbreak (1.0, 0.5, 0.4)$ generated via exact Cholesky for $n \le 800$ and $m = 24$ sequential Vecchia for $n > 800$. The mean uses linear trend $\mu \in \operatorname{span}(\Phi)$ with $\beta_{\mathrm{cov}} = 0.9$ on an i.i.d.\ white-noise covariate $X_{\mathrm{cov}} \sim \mathcal{N}(0, 1)$ (so i.i.d.\ bagging is already asymptotically valid for $\beta_{\mathrm{cov}}$ here, whereas CONUS $n = 10{,}000$ tests spatially structured covariates). Errors follow finite $(4+\delta_{\mathrm{mom}})$-moment $0.75\,\mathrm{Gamma}(2,1) +\allowbreak 0.25\,t_6$ across $L/\ell \in \{4.00,\allowbreak 5.71\text{--}6.15,\allowbreak 10.00,\allowbreak 20.00,\allowbreak 30.00\}$ ($M \in \{16, \dots, 900\}$). A companion $R=200$ Stage-1 GEB check runs \texttt{fit\_\allowbreak spatial\_\allowbreak geb} directly on the $A \in \{20, 40, 60\}$ null-boundary domains.
+\item \emph{Goal~2:} Fixed domain $A = 36$, $M_{1\mathrm{d}} = 6$ ($L = 6.0$), $n \in \{800, 1600, 3200\}$ (exact Cholesky for $n \le 800$; $m = 24$ sequential Vecchia for $n > 800$; same $15 \times 15$ test grid with fresh covariates), $\ell \in \{6.0, 2.0, 1.0\}$ ($L/\ell \in \{1.0, 3.0, 6.0\}$), i.i.d.\ $X_{\mathrm{cov}} \sim \mathcal{N}(0, 1)$, and Gaussian versus standardized $t_6$ noise ($B = 999$).
+\item \emph{Goal~3 Suites~1--4 ($n=1{,}600$, $n_{\mathrm{test}} = 400$, $B=399$, exact Cholesky GP realizations):} \textbf{Suite~1 (Sharp Jump)} splits at $s_1 = 0.5$ with sinusoidal trends, $(\sigma_r, \ell_r, \tau_r) = (0.85, 0.14, 0.45)$ vs.\ $(1.15, 0.09, 0.65)$, and $0.75\,\mathrm{Gamma}(1.5,1) + 0.25\,t_4$ errors. \textbf{Suite~2 (Smooth Nonstationary)} has zero mean jump with continuous logistic Mat\'ern-$3/2$ mixture $(\sigma_{\mathrm{lo}}, \ell_{\mathrm{lo}}) = (0.75, 0.18)$ to $(\sigma_{\mathrm{hi}}, \ell_{\mathrm{hi}}) = (1.25, 0.08)$ and $t_4$ mixture errors. \textbf{Suite~3 (Heavy Right Tail)} matches Suite~1 structure with $\tau_1 = 0.65, \tau_2 = 0.95$ and $88\%$ shifted $\mathrm{LogNormal}(0, 0.85^2) + 12\%$ shifted $\mathrm{Lomax}(\alpha = 3.4)$ errors ($\mathrm{skewness} \approx 5.4$). \textbf{Suite~4 (Multi-Regime + Covariates)} has four unequal regimes ($s_1 \le 0.5$, $s_2 \le 0.45$ left vs.\ $0.55$ right) and two spatially structured covariates $X_1(s) = 0.5\sin(2\pi s_1) + 0.75 Z_1$, $X_2(s) = 0.5\cos(2\pi s_2) + 0.75 Z_2$ with $\beta_{\mathrm{cov}} = (0.9, -0.7)$. \emph{Explicit Assumption Note:} Because Suites~1, 2, and 4 include a $t_4$ component and Suite~3 (plus CONUS) includes a $\mathrm{Lomax}(3.4)$ component (both lacking finite fourth moments), and because sinusoidal trends lie outside the finite-knot $\Phi_r$ span, Goal~3 intentionally probes robustness beyond Assumptions~\ref{ass:A1} and \ref{ass:A7}(i).
+\item \emph{CONUS $n=10{,}000$ ($n_{\mathrm{test}} = 2{,}000$, $R=100$, $B=399$):} Four physical regimes (Pacific/Sierra, Intermountain, Great Plains, Gulf/SE) generated via $m=24$ sequential Vecchia Mat\'ern-$3/2$ draws, elevation and coastal covariates ($\beta_{\mathrm{cov}} = (0.45, 0.55)$), and Suite~3 heavy-tailed noise under random holdout and contiguous watershed block CV ($[0.60, 0.75] \times [0.45, 0.60]$). Full equations appear in Supplement Section~S2.1.
+\end{itemize}
+
+\paragraph{Estimands.}
+Goal~1 and Goal~2 evaluate the true linear mean functional $\bar{\mu}_r = n_{\mathrm{te}}^{-1}\sum_{k=1}^{n_{\mathrm{te}}} \mu(s_{0,k})$ and covariate slope $\beta_{\mathrm{cov}}$ directly from Theorem~\ref{thm:calibration}(a). Goal~3 and CONUS evaluate realized regional latent means $\bar{f}(\mathcal{R}_g)$, pointwise latent surfaces $f(s_0)$, pointwise observations $Y(s_0)$, discovered-cut seam RMSE (\texttt{SeamRMSE\_Disc}, within $0.06$ of any accepted internal cut), true-seam RMSE (\texttt{SeamRMSE\_True}), 99th-percentile exceedance calibration, and Suite~4/CONUS covariate slopes $\beta_{\mathrm{cov}, 1}, \beta_{\mathrm{cov}, 2}$.
+
+\paragraph{Methods.}
+For the reasons detailed in Section~\ref{sec:intro}, our synthetic and real benchmarks focus on established single-realization continuous-field geostatistical CRAN packages (\texttt{GpGp} and \texttt{LatticeKrig} on $n=10{,}000$ CONUS and Section~\ref{sec:ghcn_protocol} GHCN), a True Oracle GP, matched-partition NNGP and Yeo--Johnson comparators, and clean internal ablations isolating spatial blocking, $c_{\mathrm{df}, r}$, and $T_{\mathrm{mgp}}$. Every kriging-type method uses joint predictive draws via hybrid sequential Vecchia conditioning, eliminating site-independent areal artifacts:
+(1)~\textbf{True Oracle GP} (known true conditional mean $\mu(s, X_{\mathrm{cov}})$, true regime partition, true Mat\'ern-$3/2$ covariance, and joint conditional draws);
+(2)~\textbf{SB-BPP (Proposed)} ($T_{\mathrm{mgp}} = 0$, $M_{1\mathrm{d}} = 6$, active $c_{\mathrm{df}, r}$, BCH $s_{\mathrm{cliff}}$ with segment main effects $\{\gamma_k\}$, $h_{\mathrm{halo}} = 0.08$, $m_{\mathrm{tr}} = m_{\mathrm{te}} = 16$, empirical LOO copula);
+(3)~\textbf{SB-BPP ($c_{\mathrm{df}}=1$)} (identical Stage~1--3 SB-BPP with $c_{\mathrm{df}, r} \equiv 1$, i.e., unweighted $\Exp(1)$ spatial-block Bayesian bootstrap);
+(4)~\textbf{Hard-Partition Gaussian NNGP} (same Stage~1 tree with $h_{\mathrm{eff}} = 0$, no bagging, joint sequential Gaussian draws);
+(5)~\textbf{Cell-Wise Yeo-Johnson NNGP} (same hard partition, profile-MLE Yeo--Johnson transform \citealp{yeo2000new} per cell, joint sequential Gaussian draws back-transformed to $Y$-space, with latent $f$ draws integrating transformed-space observation noise via 9-point Gauss--Hermite quadrature to eliminate Jensen median-vs-mean bias);
+(6)~\textbf{Global Stationary NNGP} (single partition, joint sequential Gaussian draws);
+(7)~\textbf{i.i.d.-Bagged Ablation} (SB-BPP replacing spatial-block weights with i.i.d.\ $\Exp(1)$ site weights);
+(8)~\textbf{i.i.d.-Bagged (matched $c_{\mathrm{df}}$)} (i.i.d.-Bagged Ablation rescaling each cell's posterior coefficient deviations by the matching SB-BPP $c_{\mathrm{df}, r}$ factor);
+(9)~\textbf{Coarse-Only Partitioned Ablation} (omitting Stage~2 NNGP, drawing $Y^{(b)} = f^{(b)}$ with no observation noise); and
+(10)~\textbf{Global Coarse Ablation} (single-cell unbagged coarse Wendland basis running the forward Sherman--Morrison RLS loop with $T_{\mathrm{mgp}} = 200$ and drawing $Y^{(b)} = f^{(b)}$ with no observation noise; likewise for the \texttt{Unbagged Ridge/RLS} comparator in Goal~1).
+
+\paragraph{Performance Measures.}
+Every table reports empirical 95\% coverage with replicate-level MCSEs, mean 95\% interval width, width-to-calibration ratio $W/\mathrm{cal} := \mathrm{Width}_{95} / (3.92 \times \mathrm{RMSE})$ (near $1.00$ when interval width matches error scale), and strictly proper Winkler 95\% interval score \citep{gneiting2007strictly} $S_{0.05}(l, u; y) = (u - l) + 40(l - y)_+ + 40(y - u)_+$. We also report RMSE, CRPS, lower and upper $2.5\%$ miscoverage rates (\texttt{MissLo25}, \texttt{MissHi25}), tail asymmetry \texttt{TailAsym} (defined as the replicate mean of $|\mathrm{MissHi25}_r - \mathrm{MissLo25}_r|$, which therefore generally differs from the absolute difference of the two printed mean columns), 99th-percentile tail metrics, and wall-clock runtime (ms). Letting $q_{0.99}$ denote the empirical $0.99$ quantile of the held-out responses $Y(s_{0,1}), \dots, Y(s_{0,n_{\mathrm{test}}})$ within each replicate or split (computed with Weibull type-6 in \texttt{sbbpp\_engine.cpp} and R's default type-7 in the two R analysis scripts, while all predictive interval and exceedance quantile endpoints use Weibull type-6 throughout) and $\hat{p}_{99, i} = B^{-1}\sum_{b=1}^B \Ind\{Y^{(b)}(s_{0,i}) > q_{0.99}\}$, we define \texttt{Exc99Pred} $:= n_{\mathrm{test}}^{-1}\sum_{i=1}^{n_{\mathrm{test}}} \hat{p}_{99, i}$ (nominal $0.010$), \texttt{Brier99} $:= n_{\mathrm{test}}^{-1}\sum_{i=1}^{n_{\mathrm{test}}} (\hat{p}_{99, i} - \Ind\{Y_i > q_{0.99}\})^2$, and \texttt{Pinb99} $:= n_{\mathrm{test}}^{-1}\sum_{i=1}^{n_{\mathrm{test}}} \rho_{0.99}(Y_i - \hat{q}_{0.99, i})$, where $\rho_\tau(u) = u(\tau - \Ind\{u < 0\})$ and $\hat{q}_{0.99, i}$ is the Weibull type-6 $0.99$ predictive quantile. All equal-tailed 95\% intervals and 99th-percentile forecasts use $B = 999$ draws for Goals~1--2 and $B = 399$ draws for Suites~1--4, $T_{\mathrm{mgp}}$, CONUS, and Scaling. These intervals use Weibull rank-adjusted type-6 plotting positions $p(B+1)$ (order statistics $25$ and $975$ at $B = 999$; $10$, $390$, and $396$ at $B = 399$), achieving exact $95.00\%$ expected two-sided coverage and exact $1.00\%$ 99th-percentile exceedance for exchangeable calibrated draws. Across all tables, boldface marks the best non-oracle method per metric (closest to nominal $95.0\%$ for coverage; closest to $2.50\%$ for \texttt{MissLo25}/\texttt{MissHi25}; closest to $1.00$ for $W/\mathrm{cal}$; closest to $0.0100$ for \texttt{Exc99Pred}; lowest for RMSE, Winkler95, CRPS, \texttt{TailAsym}, \texttt{Brier99}, \texttt{Pinb99}, and \texttt{SeamRMSE}), noting Oracle benchmarks separately.
+
+\subsection{Goal 1 and Goal 2 Results: Verification of Theorem~\ref{thm:calibration}(a) and Proposition~\ref{prop:bagging_failure}}
+\label{subsec:sim_goal12}
+
+\begin{table}[htbp]
+\begingroup
+\centering\tiny
+\setlength{\tabcolsep}{1.3pt}
+\renewcommand{\arraystretch}{0.86}
+\setlength{\aboverulesep}{1.0pt}
+\setlength{\belowrulesep}{1.0pt}
+\caption{Goal~1: Theorem~\ref{thm:calibration}(a) Mixed-Domain Verification across $A \in \{20, 40, 60, 120\}$ ($R=500$, $B=999$ Weibull type-6 quantiles, $n = A^2$, $\ell=0.5$, $\mu \in \operatorname{span}(\Phi)$, i.i.d.\ $X_{\mathrm{cov}} \sim \mathcal{N}(0, 1)$, $0.75\,\mathrm{Gamma}(2,1)+0.25\,t_6$ errors; \texttt{Unbagged Ridge/RLS} uses $T_{\mathrm{mgp}} = 200$ forward RLS steps). Coverages in \% ($\pm$ MCSE). Boldface marks best method per $(A, L/\ell)$ block (coverage closest to nominal $95.0\%$, $W/\mathrm{cal}$ closest to $1.00$, lowest Winkler95).}
+\label{tab:goal1_thm3a}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrlrrrrrrr}
+\toprule
+$A$ ($n$) & $L/\ell$ & $M$ & Method & Mean $c_{\mathrm{df}}$ & $\bar{\mu}_r$ Cov95 & $W/\mathrm{cal}$ & RMSE & Width & Wink95 & $\beta$ Cov95 ($W/\mathrm{cal}$, Wink95) \\
+\midrule
+20 (400) & 4.00 & 100 & \textbf{SB-BPP (Proposed)} & 1.073 & \textbf{88.8} $\pm$ 1.4 & \textbf{0.83} & 0.081 & 0.263 & \textbf{0.424} & 96.8 $\pm$ 0.8 (1.07, 0.241) \\
+20 (400) & 4.00 & 100 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 86.0 $\pm$ 1.6 & 0.77 & 0.081 & 0.245 & 0.450 & \textbf{95.6} $\pm$ 0.9 (\textbf{0.99}, 0.237) \\
+20 (400) & 4.00 & 100 & i.i.d.-Bagged Ablation & 1.017 & 80.2 $\pm$ 1.8 & 0.65 & 0.082 & 0.209 & 0.528 & 96.6 $\pm$ 0.8 (1.02, \textbf{0.235}) \\
+20 (400) & 4.00 & 100 & Unbagged Ridge/RLS & 1.000 & 57.4 $\pm$ 2.2 & 0.38 & 0.081 & 0.121 & 0.976 & 74.6 $\pm$ 1.9 (0.60, 0.351) \\
+\midrule
+20 (400) & 5.71 & 49 & \textbf{SB-BPP (Proposed)} & 1.166 & \textbf{91.0} $\pm$ 1.3 & \textbf{0.87} & 0.082 & 0.281 & \textbf{0.415} & 98.0 $\pm$ 0.6 (1.14, 0.248) \\
+20 (400) & 5.71 & 49 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 85.8 $\pm$ 1.6 & 0.75 & 0.082 & 0.241 & 0.465 & \textbf{94.8} $\pm$ 1.0 (0.97, 0.237) \\
+20 (400) & 5.71 & 49 & i.i.d.-Bagged Ablation & 1.017 & 80.6 $\pm$ 1.8 & 0.65 & 0.082 & 0.210 & 0.523 & 96.8 $\pm$ 0.8 (\textbf{1.01}, \textbf{0.234}) \\
+20 (400) & 5.71 & 49 & Unbagged Ridge/RLS & 1.000 & 53.6 $\pm$ 2.2 & 0.38 & 0.082 & 0.122 & 0.985 & 74.2 $\pm$ 2.0 (0.59, 0.365) \\
+\midrule
+20 (400) & 10.00 & 16 & \textbf{SB-BPP (Proposed)} & 2.000 & \textbf{97.4} $\pm$ 0.7 & 1.33 & 0.086 & 0.448 & \textbf{0.481} & 99.8 $\pm$ 0.2 (1.92, 0.384) \\
+20 (400) & 10.00 & 16 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 80.2 $\pm$ 1.8 & \textbf{0.69} & 0.083 & 0.224 & 0.570 & 91.2 $\pm$ 1.3 (0.95, 0.264) \\
+20 (400) & 10.00 & 16 & i.i.d.-Bagged Ablation & 1.017 & 80.0 $\pm$ 1.8 & 0.65 & 0.082 & 0.209 & 0.539 & \textbf{95.0} $\pm$ 1.0 (\textbf{1.02}, \textbf{0.246}) \\
+20 (400) & 10.00 & 16 & Unbagged Ridge/RLS & 1.000 & 55.6 $\pm$ 2.2 & 0.38 & 0.082 & 0.122 & 1.000 & 76.6 $\pm$ 1.9 (0.60, 0.376) \\
+\midrule
+40 (1{,}600) & 4.00 & 400 & \textbf{SB-BPP (Proposed)} & 1.017 & \textbf{89.0} $\pm$ 1.4 & \textbf{0.84} & 0.042 & 0.138 & \textbf{0.202} & 93.6 $\pm$ 1.1 (\textbf{0.97}, \textbf{0.129}) \\
+40 (1{,}600) & 4.00 & 400 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 88.4 $\pm$ 1.4 & 0.83 & 0.042 & 0.135 & 0.205 & 93.0 $\pm$ 1.1 (0.95, \textbf{0.129}) \\
+40 (1{,}600) & 4.00 & 400 & i.i.d.-Bagged Ablation & 1.004 & 79.6 $\pm$ 1.8 & 0.64 & 0.042 & 0.106 & 0.268 & \textbf{93.8} $\pm$ 1.1 (0.96, \textbf{0.129}) \\
+40 (1{,}600) & 4.00 & 400 & Unbagged Ridge/RLS & 1.000 & 30.6 $\pm$ 2.1 & 0.22 & 0.042 & 0.035 & 0.786 & 48.4 $\pm$ 2.2 (0.32, 0.398) \\
+\midrule
+40 (1{,}600) & 6.15 & 169 & \textbf{SB-BPP (Proposed)} & 1.041 & \textbf{91.6} $\pm$ 1.2 & \textbf{0.90} & 0.041 & 0.143 & \textbf{0.188} & \textbf{92.8} $\pm$ 1.2 (\textbf{0.97}, 0.134) \\
+40 (1{,}600) & 6.15 & 169 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 89.2 $\pm$ 1.4 & 0.86 & 0.041 & 0.138 & 0.193 & 91.8 $\pm$ 1.2 (0.94, 0.137) \\
+40 (1{,}600) & 6.15 & 169 & i.i.d.-Bagged Ablation & 1.004 & 80.2 $\pm$ 1.8 & 0.66 & 0.041 & 0.106 & 0.250 & 92.2 $\pm$ 1.2 (0.94, \textbf{0.133}) \\
+40 (1{,}600) & 6.15 & 169 & Unbagged Ridge/RLS & 1.000 & 33.6 $\pm$ 2.1 & 0.22 & 0.041 & 0.035 & 0.763 & 47.6 $\pm$ 2.2 (0.32, 0.406) \\
+\midrule
+40 (1{,}600) & 10.00 & 64 & \textbf{SB-BPP (Proposed)} & 1.120 & \textbf{92.8} $\pm$ 1.2 & \textbf{0.93} & 0.041 & 0.149 & \textbf{0.204} & 96.0 $\pm$ 0.9 (1.10, 0.139) \\
+40 (1{,}600) & 10.00 & 64 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 90.4 $\pm$ 1.3 & 0.83 & 0.041 & 0.133 & 0.213 & 93.8 $\pm$ 1.1 (0.98, 0.139) \\
+40 (1{,}600) & 10.00 & 64 & i.i.d.-Bagged Ablation & 1.004 & 81.0 $\pm$ 1.8 & 0.66 & 0.041 & 0.106 & 0.250 & \textbf{94.6} $\pm$ 1.0 (\textbf{1.00}, \textbf{0.133}) \\
+40 (1{,}600) & 10.00 & 64 & Unbagged Ridge/RLS & 1.000 & 31.2 $\pm$ 2.1 & 0.22 & 0.041 & 0.035 & 0.747 & 52.0 $\pm$ 2.2 (0.33, 0.359) \\
+\midrule
+60 (3{,}600) & 4.00 & 900 & \textbf{SB-BPP (Proposed)} & 1.007 & \textbf{92.0} $\pm$ 1.2 & \textbf{0.87} & 0.027 & 0.093 & \textbf{0.132} & \textbf{94.2} $\pm$ 1.0 (\textbf{0.99}, \textbf{0.083}) \\
+60 (3{,}600) & 4.00 & 900 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 91.4 $\pm$ 1.3 & \textbf{0.87} & 0.027 & 0.092 & \textbf{0.132} & 94.0 $\pm$ 1.1 (\textbf{0.99}, \textbf{0.083}) \\
+60 (3{,}600) & 4.00 & 900 & i.i.d.-Bagged Ablation & 1.002 & 80.2 $\pm$ 1.8 & 0.66 & 0.027 & 0.071 & 0.170 & 93.8 $\pm$ 1.1 (\textbf{0.99}, 0.084) \\
+60 (3{,}600) & 4.00 & 900 & Unbagged Ridge/RLS & 1.000 & 21.6 $\pm$ 1.8 & 0.15 & 0.027 & 0.016 & 0.602 & 38.6 $\pm$ 2.2 (0.23, 0.323) \\
+\midrule
+60 (3{,}600) & 6.00 & 400 & \textbf{SB-BPP (Proposed)} & 1.017 & \textbf{92.6} $\pm$ 1.2 & \textbf{0.91} & 0.027 & 0.097 & \textbf{0.129} & \textbf{94.4} $\pm$ 1.0 (\textbf{0.98}, 0.086) \\
+60 (3{,}600) & 6.00 & 400 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 91.8 $\pm$ 1.2 & 0.90 & 0.027 & 0.095 & 0.130 & 94.2 $\pm$ 1.0 (0.96, 0.086) \\
+60 (3{,}600) & 6.00 & 400 & i.i.d.-Bagged Ablation & 1.002 & 81.2 $\pm$ 1.7 & 0.66 & 0.027 & 0.070 & 0.171 & 93.8 $\pm$ 1.1 (0.97, \textbf{0.085}) \\
+60 (3{,}600) & 6.00 & 400 & Unbagged Ridge/RLS & 1.000 & 22.0 $\pm$ 1.9 & 0.15 & 0.027 & 0.016 & 0.598 & 37.4 $\pm$ 2.2 (0.22, 0.341) \\
+\midrule
+60 (3{,}600) & 10.00 & 144 & \textbf{SB-BPP (Proposed)} & 1.048 & \textbf{92.0} $\pm$ 1.2 & \textbf{0.89} & 0.029 & 0.099 & \textbf{0.134} & 96.0 $\pm$ 0.9 (1.07, 0.086) \\
+60 (3{,}600) & 10.00 & 144 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 90.0 $\pm$ 1.3 & 0.85 & 0.029 & 0.095 & 0.137 & \textbf{95.6} $\pm$ 0.9 (\textbf{1.02}, 0.085) \\
+60 (3{,}600) & 10.00 & 144 & i.i.d.-Bagged Ablation & 1.002 & 77.4 $\pm$ 1.9 & 0.63 & 0.028 & 0.071 & 0.187 & \textbf{95.6} $\pm$ 0.9 (\textbf{1.02}, \textbf{0.083}) \\
+60 (3{,}600) & 10.00 & 144 & Unbagged Ridge/RLS & 1.000 & 21.2 $\pm$ 1.8 & 0.15 & 0.028 & 0.016 & 0.641 & 35.8 $\pm$ 2.1 (0.24, 0.309) \\
+\midrule
+60 (3{,}600) & 20.00 & 36 & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{96.2} $\pm$ 0.9 & \textbf{1.05} & 0.026 & 0.108 & \textbf{0.124} & 97.6 $\pm$ 0.7 (1.24, 0.090) \\
+60 (3{,}600) & 20.00 & 36 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 89.2 $\pm$ 1.4 & 0.84 & 0.026 & 0.087 & 0.131 & 93.2 $\pm$ 1.1 (\textbf{0.99}, 0.086) \\
+60 (3{,}600) & 20.00 & 36 & i.i.d.-Bagged Ablation & 1.002 & 83.2 $\pm$ 1.7 & 0.68 & 0.026 & 0.071 & 0.154 & \textbf{95.0} $\pm$ 1.0 (\textbf{1.01}, \textbf{0.083}) \\
+60 (3{,}600) & 20.00 & 36 & Unbagged Ridge/RLS & 1.000 & 22.6 $\pm$ 1.9 & 0.16 & 0.026 & 0.016 & 0.585 & 36.0 $\pm$ 2.1 (0.23, 0.321) \\
+\midrule
+120 (14{,}400) & 10.00 & 576 & \textbf{SB-BPP (Proposed)} & 1.012 & \textbf{91.4} $\pm$ 1.3 & \textbf{0.88} & 0.015 & 0.051 & \textbf{0.073} & \textbf{95.2} $\pm$ 1.0 (\textbf{1.00}, 0.043) \\
+120 (14{,}400) & 10.00 & 576 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 90.8 $\pm$ 1.3 & 0.87 & 0.015 & 0.050 & 0.074 & \textbf{94.8} $\pm$ 1.0 (0.99, 0.043) \\
+120 (14{,}400) & 10.00 & 576 & i.i.d.-Bagged Ablation & 1.001 & 77.6 $\pm$ 1.9 & 0.62 & 0.015 & 0.035 & 0.103 & \textbf{95.2} $\pm$ 1.0 (0.99, \textbf{0.042}) \\
+120 (14{,}400) & 10.00 & 576 & Unbagged Ridge/RLS & 1.000 & 12.2 $\pm$ 1.5 & 0.07 & 0.015 & 0.004 & 0.387 & 18.8 $\pm$ 1.7 (0.12, 0.220) \\
+\midrule
+120 (14{,}400) & 20.00 & 144 & \textbf{SB-BPP (Proposed)} & 1.048 & 95.8 $\pm$ 0.9 & \textbf{1.01} & 0.013 & 0.052 & \textbf{0.061} & 96.6 $\pm$ 0.8 (1.10, 0.041) \\
+120 (14{,}400) & 20.00 & 144 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & \textbf{94.6} $\pm$ 1.0 & 0.96 & 0.013 & 0.049 & \textbf{0.061} & \textbf{95.4} $\pm$ 0.9 (\textbf{1.05}, \textbf{0.040}) \\
+120 (14{,}400) & 20.00 & 144 & i.i.d.-Bagged Ablation & 1.001 & 83.2 $\pm$ 1.7 & 0.69 & 0.013 & 0.035 & 0.074 & 96.0 $\pm$ 0.9 (\textbf{1.05}, \textbf{0.040}) \\
+120 (14{,}400) & 20.00 & 144 & Unbagged Ridge/RLS & 1.000 & 13.2 $\pm$ 1.5 & 0.08 & 0.013 & 0.004 & 0.347 & 18.8 $\pm$ 1.7 (0.12, 0.203) \\
+\midrule
+120 (14{,}400) & 30.00 & 64 & \textbf{SB-BPP (Proposed)} & 1.120 & \textbf{93.0} $\pm$ 1.1 & \textbf{0.95} & 0.014 & 0.052 & \textbf{0.065} & 97.8 $\pm$ 0.7 (1.16, 0.041) \\
+120 (14{,}400) & 30.00 & 64 & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 89.0 $\pm$ 1.4 & 0.85 & 0.014 & 0.047 & 0.069 & \textbf{95.0} $\pm$ 1.0 (\textbf{1.04}, 0.040) \\
+120 (14{,}400) & 30.00 & 64 & i.i.d.-Bagged Ablation & 1.001 & 78.6 $\pm$ 1.8 & 0.64 & 0.014 & 0.035 & 0.089 & 96.0 $\pm$ 0.9 (1.05, \textbf{0.039}) \\
+120 (14{,}400) & 30.00 & 64 & Unbagged Ridge/RLS & 1.000 & 10.0 $\pm$ 1.3 & 0.07 & 0.014 & 0.004 & 0.383 & 18.8 $\pm$ 1.7 (0.12, 0.204) \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup
+\end{table}
+
+\begin{table}[htbp]
+\begingroup
+\centering\tiny
+\setlength{\tabcolsep}{1.3pt}
+\renewcommand{\arraystretch}{0.86}
+\setlength{\aboverulesep}{1.0pt}
+\setlength{\belowrulesep}{1.0pt}
+\caption{Goal~2: Factorial Block Study ($R=500$, $B=999$ Weibull type-6 quantiles, $A=36$, $M=36$, $L=6.0$, Gaussian vs.\ $t_6$ errors, $\rho_n$ increasing in $n$). Contrasts active-$c_{\mathrm{df}}$ SB-BPP, unweighted \texttt{SB-BPP ($c_{\mathrm{df}}=1$)}, and \texttt{i.i.d.-Bagged}, demonstrating Proposition~\ref{prop:bagging_failure} density collapse of \texttt{i.i.d.-Bagged} at $L/\ell \in \{3.0, 6.0\}$ and shared breakdown when $L/\ell = 1.0$ violates block separation.}
+\label{tab:goal2_factorial}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrllrrrrrrrr}
+\toprule
+$n$ & $L/\ell$ & Noise & Method & Mean $c_{\mathrm{df}}$ & $\bar{\mu}_r$ Cov95 & $W/\mathrm{cal}$ & RMSE & Width & Wink95 & $\beta$ Cov95 & $\beta$ $W/\mathrm{cal}$ \\
+\midrule
+800 & 1.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{35.6} $\pm$ 2.1 & \textbf{0.25} & 0.349 & 0.344 & \textbf{6.027} & 97.8 $\pm$ 0.7 & 1.14 \\
+800 & 1.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 30.2 $\pm$ 2.1 & 0.20 & 0.349 & 0.275 & 6.858 & 92.2 $\pm$ 1.2 & 0.89 \\
+800 & 1.0 & Gaussian & i.i.d.-Bagged Ablation & 1.008 & 11.6 $\pm$ 1.4 & 0.08 & 0.347 & 0.102 & 9.312 & \textbf{94.4} $\pm$ 1.0 & \textbf{0.96} \\
+\midrule
+800 & 1.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{36.8} $\pm$ 2.2 & \textbf{0.25} & 0.346 & 0.344 & \textbf{5.843} & 97.0 $\pm$ 0.8 & 1.22 \\
+800 & 1.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 30.4 $\pm$ 2.1 & 0.20 & 0.346 & 0.275 & 6.667 & 92.6 $\pm$ 1.2 & 0.96 \\
+800 & 1.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.008 & 10.8 $\pm$ 1.4 & 0.08 & 0.345 & 0.103 & 9.185 & \textbf{94.8} $\pm$ 1.0 & \textbf{1.01} \\
+\midrule
+800 & 3.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{82.8} $\pm$ 1.7 & \textbf{0.69} & 0.134 & 0.364 & \textbf{0.771} & 97.2 $\pm$ 0.7 & 1.22 \\
+800 & 3.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 70.4 $\pm$ 2.0 & 0.56 & 0.134 & 0.291 & 1.018 & 92.8 $\pm$ 1.2 & 0.96 \\
+800 & 3.0 & Gaussian & i.i.d.-Bagged Ablation & 1.008 & 36.0 $\pm$ 2.1 & 0.27 & 0.133 & 0.139 & 2.213 & \textbf{94.8} $\pm$ 1.0 & \textbf{1.02} \\
+\midrule
+800 & 3.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{80.6} $\pm$ 1.8 & \textbf{0.66} & 0.139 & 0.358 & \textbf{0.958} & 97.4 $\pm$ 0.7 & 1.16 \\
+800 & 3.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 69.8 $\pm$ 2.1 & 0.53 & 0.139 & 0.286 & 1.222 & 92.4 $\pm$ 1.2 & 0.92 \\
+800 & 3.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.008 & 41.0 $\pm$ 2.2 & 0.25 & 0.139 & 0.139 & 2.311 & \textbf{94.8} $\pm$ 1.0 & \textbf{0.99} \\
+\midrule
+800 & 6.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{93.8} $\pm$ 1.1 & \textbf{0.92} & 0.074 & 0.268 & \textbf{0.352} & 98.2 $\pm$ 0.6 & 1.27 \\
+800 & 6.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 84.8 $\pm$ 1.6 & 0.74 & 0.074 & 0.214 & 0.399 & 94.2 $\pm$ 1.0 & \textbf{1.01} \\
+800 & 6.0 & Gaussian & i.i.d.-Bagged Ablation & 1.008 & 66.4 $\pm$ 2.1 & 0.51 & 0.074 & 0.147 & 0.658 & \textbf{94.8} $\pm$ 1.0 & 1.05 \\
+\midrule
+800 & 6.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{93.2} $\pm$ 1.1 & \textbf{0.91} & 0.075 & 0.266 & \textbf{0.366} & 97.2 $\pm$ 0.7 & 1.16 \\
+800 & 6.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 84.2 $\pm$ 1.6 & 0.73 & 0.075 & 0.213 & 0.424 & 91.8 $\pm$ 1.2 & 0.92 \\
+800 & 6.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.008 & 68.2 $\pm$ 2.1 & 0.50 & 0.074 & 0.147 & 0.649 & \textbf{93.4} $\pm$ 1.1 & \textbf{0.96} \\
+\midrule
+1{,}600 & 1.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{35.2} $\pm$ 2.1 & \textbf{0.25} & 0.335 & 0.329 & \textbf{5.853} & 97.8 $\pm$ 0.7 & 1.17 \\
+1{,}600 & 1.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 26.8 $\pm$ 2.0 & 0.20 & 0.334 & 0.263 & 6.695 & 92.0 $\pm$ 1.2 & 0.92 \\
+1{,}600 & 1.0 & Gaussian & i.i.d.-Bagged Ablation & 1.004 & 8.8 $\pm$ 1.3 & 0.05 & 0.333 & 0.071 & 9.619 & \textbf{95.0} $\pm$ 1.0 & \textbf{0.99} \\
+\midrule
+1{,}600 & 1.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{35.0} $\pm$ 2.1 & \textbf{0.25} & 0.339 & 0.327 & \textbf{5.887} & 96.8 $\pm$ 0.8 & 1.16 \\
+1{,}600 & 1.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 28.4 $\pm$ 2.0 & 0.20 & 0.338 & 0.261 & 6.695 & 92.6 $\pm$ 1.2 & 0.91 \\
+1{,}600 & 1.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.004 & 8.4 $\pm$ 1.2 & 0.05 & 0.337 & 0.071 & 9.593 & \textbf{94.8} $\pm$ 1.0 & \textbf{0.99} \\
+\midrule
+1{,}600 & 3.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{78.2} $\pm$ 1.8 & \textbf{0.63} & 0.138 & 0.345 & \textbf{0.966} & 97.6 $\pm$ 0.7 & 1.26 \\
+1{,}600 & 3.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 68.8 $\pm$ 2.1 & 0.51 & 0.138 & 0.275 & 1.248 & 93.6 $\pm$ 1.1 & \textbf{0.99} \\
+1{,}600 & 3.0 & Gaussian & i.i.d.-Bagged Ablation & 1.004 & 28.0 $\pm$ 2.0 & 0.18 & 0.139 & 0.098 & 2.824 & \textbf{95.4} $\pm$ 0.9 & 1.04 \\
+\midrule
+1{,}600 & 3.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{77.0} $\pm$ 1.9 & \textbf{0.64} & 0.136 & 0.344 & \textbf{0.918} & 97.4 $\pm$ 0.7 & 1.17 \\
+1{,}600 & 3.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 68.2 $\pm$ 2.1 & 0.51 & 0.136 & 0.275 & 1.200 & 92.8 $\pm$ 1.2 & 0.92 \\
+1{,}600 & 3.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.004 & 26.6 $\pm$ 2.0 & 0.18 & 0.136 & 0.098 & 2.788 & \textbf{94.2} $\pm$ 1.0 & \textbf{0.98} \\
+\midrule
+1{,}600 & 6.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{90.2} $\pm$ 1.3 & \textbf{0.87} & 0.072 & 0.244 & \textbf{0.358} & 97.8 $\pm$ 0.7 & 1.20 \\
+1{,}600 & 6.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 79.6 $\pm$ 1.8 & 0.70 & 0.071 & 0.195 & 0.449 & \textbf{94.8} $\pm$ 1.0 & 0.96 \\
+1{,}600 & 6.0 & Gaussian & i.i.d.-Bagged Ablation & 1.004 & 54.2 $\pm$ 2.2 & 0.37 & 0.071 & 0.104 & 0.876 & 94.6 $\pm$ 1.0 & \textbf{1.00} \\
+\midrule
+1{,}600 & 6.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{90.4} $\pm$ 1.3 & \textbf{0.86} & 0.073 & 0.245 & \textbf{0.375} & 98.2 $\pm$ 0.6 & 1.26 \\
+1{,}600 & 6.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 81.0 $\pm$ 1.8 & 0.69 & 0.073 & 0.196 & 0.453 & \textbf{94.8} $\pm$ 1.0 & \textbf{1.01} \\
+1{,}600 & 6.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.004 & 51.4 $\pm$ 2.2 & 0.37 & 0.073 & 0.104 & 0.914 & 96.2 $\pm$ 0.9 & 1.05 \\
+\midrule
+3{,}200 & 1.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{38.2} $\pm$ 2.2 & \textbf{0.25} & 0.322 & 0.310 & \textbf{5.631} & 97.0 $\pm$ 0.8 & 1.17 \\
+3{,}200 & 1.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 31.4 $\pm$ 2.1 & 0.20 & 0.322 & 0.248 & 6.361 & 92.4 $\pm$ 1.2 & 0.92 \\
+3{,}200 & 1.0 & Gaussian & i.i.d.-Bagged Ablation & 1.002 & 4.8 $\pm$ 1.0 & 0.04 & 0.321 & 0.049 & 9.343 & \textbf{94.0} $\pm$ 1.1 & \textbf{0.99} \\
+\midrule
+3{,}200 & 1.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{37.6} $\pm$ 2.2 & \textbf{0.24} & 0.332 & 0.317 & \textbf{5.772} & 96.8 $\pm$ 0.8 & 1.09 \\
+3{,}200 & 1.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 31.8 $\pm$ 2.1 & 0.19 & 0.332 & 0.254 & 6.531 & 90.2 $\pm$ 1.3 & 0.86 \\
+3{,}200 & 1.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.002 & 6.4 $\pm$ 1.1 & 0.04 & 0.331 & 0.050 & 9.544 & \textbf{93.4} $\pm$ 1.1 & \textbf{0.92} \\
+\midrule
+3{,}200 & 3.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{81.2} $\pm$ 1.7 & \textbf{0.68} & 0.124 & 0.333 & \textbf{0.752} & 97.4 $\pm$ 0.7 & 1.20 \\
+3{,}200 & 3.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 71.4 $\pm$ 2.0 & 0.55 & 0.124 & 0.266 & 0.984 & 92.6 $\pm$ 1.2 & 0.95 \\
+3{,}200 & 3.0 & Gaussian & i.i.d.-Bagged Ablation & 1.002 & 19.0 $\pm$ 1.8 & 0.14 & 0.124 & 0.069 & 2.865 & \textbf{95.0} $\pm$ 1.0 & \textbf{1.01} \\
+\midrule
+3{,}200 & 3.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{80.4} $\pm$ 1.8 & \textbf{0.67} & 0.127 & 0.335 & \textbf{0.840} & 97.2 $\pm$ 0.7 & 1.18 \\
+3{,}200 & 3.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 70.0 $\pm$ 2.1 & 0.54 & 0.127 & 0.268 & 1.080 & 93.2 $\pm$ 1.1 & 0.94 \\
+3{,}200 & 3.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.002 & 24.2 $\pm$ 1.9 & 0.14 & 0.127 & 0.069 & 2.828 & \textbf{94.4} $\pm$ 1.0 & \textbf{1.00} \\
+\midrule
+3{,}200 & 6.0 & Gaussian & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{89.6} $\pm$ 1.4 & \textbf{0.84} & 0.070 & 0.232 & \textbf{0.352} & 96.8 $\pm$ 0.8 & 1.19 \\
+3{,}200 & 6.0 & Gaussian & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 81.8 $\pm$ 1.7 & 0.67 & 0.070 & 0.185 & 0.435 & 91.8 $\pm$ 1.2 & 0.95 \\
+3{,}200 & 6.0 & Gaussian & i.i.d.-Bagged Ablation & 1.002 & 37.2 $\pm$ 2.2 & 0.26 & 0.071 & 0.073 & 1.163 & \textbf{93.8} $\pm$ 1.1 & \textbf{0.99} \\
+\midrule
+3{,}200 & 6.0 & $t_6$ & \textbf{SB-BPP (Proposed)} & 1.251 & \textbf{88.0} $\pm$ 1.5 & \textbf{0.83} & 0.071 & 0.231 & \textbf{0.395} & \textbf{96.2} $\pm$ 0.9 & 1.11 \\
+3{,}200 & 6.0 & $t_6$ & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 81.0 $\pm$ 1.8 & 0.66 & 0.071 & 0.184 & 0.479 & 89.8 $\pm$ 1.4 & 0.89 \\
+3{,}200 & 6.0 & $t_6$ & i.i.d.-Bagged Ablation & 1.002 & 42.0 $\pm$ 2.2 & 0.26 & 0.071 & 0.073 & 1.144 & 91.6 $\pm$ 1.2 & \textbf{0.92} \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup
+\end{table}
+
+Before examining Stage~2--3 inference, we verify Theorem~\ref{thm:geb}(ii) directly on Goal~1's homogeneous single-regime null-boundary domains (\texttt{results/\allowbreak sim\_\allowbreak goal12\_\allowbreak stage1.csv}, $R = 200$ replicates each at $A \in \{20, 40, 60\}$, $n \in \{400, 1{,}600, 3{,}600\}$). Stage~1 Spatial GEB returns \texttt{mean\_leaves} $= 1.0000$ (\texttt{sd} $= 0.0000$, $100.00\%$ single leaf) across all three domain sizes, confirming zero false splits under a smooth linear mean before conditional calibration begins.
+
+Table~\ref{tab:goal1_thm3a} evaluates the doubly asymptotic finite-sample mechanics of Theorem~\ref{thm:calibration}(a) (Remark~\ref{rem:double_asymp}) across expanding domains $A \in \{20, 40, 60, 120\}$ at fixed density $\rho_n = 1.0$ (Regime~M1). On small domains ($A = 20, 40$) with $L/\ell \le 6.15$, cross-block spatial correlation leakage ($L/\ell$ effect) and finite-block variance estimation ($p_{\mathrm{eff}}/M$ effect) hold unweighted \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} regional-mean coverage below nominal ($85.8\%$--$89.2\%$, $W/\mathrm{cal} = 0.75$--$0.86$), while active $c_{\mathrm{df}}$ achieves $88.8\%$--$91.6\%$ ($W/\mathrm{cal} = 0.83$--$0.90$). At $A = 20, L/\ell = 10.00, M = 16$, $c_{\mathrm{df}}$ hits its cap $2.000$ ($16$ blocks for $p = 13$), over-covering both $\bar{\mu}_r$ ($97.4\% \pm 0.7\%$, $W/\mathrm{cal} = 1.33$) and the slope $\beta_{\mathrm{cov}}$ ($99.8\% \pm 0.2\%$, $W/\mathrm{cal} = 1.92$) relative to $c_{\mathrm{df}}=1$ ($80.2\%$ and $91.2\%$). Across increasing $L/\ell$ at fixed $A$, reducing cross-block correlation raises block size $L$ at the cost of fewer blocks $M = (A/L)^2$, amplifying finite-$M$ variance shortfall under $c_{\mathrm{df}} = 1$. For example, at $A = 60$, \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} drops from $91.8\%$ at $M = 400$ to $89.2\%$ at $M = 36$, and at $A = 120$ it drops from $94.6\%$ at $M = 144$ to $89.0\%$ at $M = 64$. Only once both $L/\ell \ge 20$ and $M \ge 144$ ($p_{\mathrm{eff}}/M \lesssim 0.09$) hold simultaneously at $A = 120$ ($n = 14{,}400$, $L/\ell = 20.00$, $M = 144$) does $\bar{\mu}_r$ coverage reach nominal $95\%$ without heavy $c_{\mathrm{df}}$ inflation. There, \texttt{SB-BPP (Proposed)} ($c_{\mathrm{df}} = 1.048$) achieves $95.8\% \pm 0.9\%$ ($W/\mathrm{cal} = 1.01$, Winkler95 $= 0.061$) and unweighted \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} achieves $94.6\% \pm 1.0\%$ ($W/\mathrm{cal} = 0.96$, Winkler95 $= 0.061$). Across every domain size $A \in \{20, 40, 60, 120\}$, \texttt{i.i.d.-Bagged} stalls at $77.4\%$--$83.2\%$ ($W/\mathrm{cal} \in [0.62, 0.69]$) and \texttt{Unbagged Ridge/RLS} falls with $A$ from $57.4\%$ down to $10.0\%$--$13.2\%$. Because Goal~1 draws an i.i.d.\ white-noise covariate $X_{\mathrm{cov}} \sim \mathcal{N}(0, 1)$, \texttt{i.i.d.-Bagged} ($92.2\%$--$96.8\%$) and \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} ($91.2\%$--$95.6\%$) already attain nominal $\beta_{\mathrm{cov}}$ calibration, whereas scalar $c_{\mathrm{df}} > 1$ slightly over-covers the white-noise slope when $M \le 64$ ($96.0\%$--$99.8\%$).
+
+Table~\ref{tab:goal2_factorial} and Figure~\ref{fig:extreme_tail}b provide the factorial demonstration of Proposition~\ref{prop:bagging_failure} as infill density increases ($n = 800 \to 1{,}600 \to 3{,}200$) on a fixed domain $A = 36$ with $M = 36$ blocks ($L = 6.0$). At valid block-to-range separation ($L/\ell = 6.0$), \texttt{SB-BPP (Proposed)} ($c_{\mathrm{df}} = 1.251$) maintains $88.0\%$--$93.8\%$ coverage ($W/\mathrm{cal} = 0.83$--$0.92$, Winkler95 $= 0.352$--$0.395$) and \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} maintains $79.6\%$--$84.8\%$ ($W/\mathrm{cal} = 0.66$--$0.74$). In contrast, \texttt{i.i.d.-Bagged} collapses monotonically from $66.4\%$ down to $37.2\%$ (Gaussian, Winkler95 $0.658 \to 1.163$) and from $68.2\%$ down to $42.0\%$ ($t_6$, Winkler95 $0.649 \to 1.144$). At $L/\ell = 3.0$, \texttt{SB-BPP (Proposed)} retains $77.0\%$--$82.8\%$ (`$c_{\mathrm{df}}=1$': $68.2\%$--$71.4\%$) versus $19.0\%$--$41.0\%$ for i.i.d.\ bagging. When $L/\ell = 1.0$ violates Assumption~\ref{ass:A5} (practical Mat\'ern range $\approx 2.74\ell$ exceeds block width $L$), both spatial-block ($35.0\%$--$38.2\%$ Proposed; $26.8\%$--$31.8\%$ $c_{\mathrm{df}}=1$) and i.i.d.\ ($4.8\%$--$11.6\%$) bagging break down severely, underscoring the requirement $L_n \gg \ell_r^*$. Consistent with Goal~1, on the white-noise covariate slope $\beta_{\mathrm{cov}}$, \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} ($89.8\%$--$94.8\%$) and \texttt{i.i.d.-Bagged} ($91.6\%$--$96.2\%$) remain close to nominal while scalar $c_{\mathrm{df}} = 1.251$ over-covers slightly ($96.2\%$--$98.2\%$).
+
+\subsection{Goal 3 Results: Nonstationary \& Heavy-Tail Stress Suites and Seam Diagnostics}
+\label{subsec:sim_goal3}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_coverage_calibration.png}
+\caption{Multiway Cleveland dot plot \citep{cleveland1985elements} of empirical 95\% coverage ($\pm 1.96\,\mathrm{MCSE}$, $R=500$ replicates, $n=1{,}600$ training sites, $n_{\mathrm{test}}=400$ regular $20 \times 20$ query grid, $B=399$ draws using Weibull type-6 plotting positions $p(B+1)$ for nominal $95.00\%$ calibration) across Goal~3 stress suites. Panels show: \textbf{(a)} Suite~1 (Sharp Jump at $s_1=0.5$, $0.75\,\mathrm{Gamma}(1.5,1)+0.25\,t_4$ noise), \textbf{(b)} Suite~2 (Smooth Nonstationary logistic covariance mixture, zero mean jump), \textbf{(c)} Suite~3 (Heavy Right Tail, $88\%$ $\mathrm{LogNormal}(0,0.85^2)+12\%$ $\mathrm{Lomax}(3.4)$), and \textbf{(d)} Suite~4 (Four-Regime partition with two spatially structured covariates). Rows compare six core methods (light blue shading marks \texttt{SB-BPP (Proposed)}) on a rescaled $70\%$--$100\%$ horizontal axis against the vertical dashed $95\%$ target line; filled circles denote areal regional-mean 95\% coverage (\texttt{ArCov95}) and open squares denote pointwise observation 95\% coverage (\texttt{YCov95}), slightly offset vertically when overlapping. Right-hand columns list areal width-to-calibration ratio ($W/\mathrm{cal}$, ideal $1.00$) and areal Winkler 95\% score (\texttt{ArWink95}, lower is better). Joint sequential Vecchia draws eliminate site-independent areal collapse, while spatial-block bagging with $c_{\mathrm{df}}$ keeps \texttt{SB-BPP} areal coverage near-nominal ($92.9\%$--$95.6\%$, $W/\mathrm{cal}=0.91$--$1.00$, lowest non-oracle \texttt{ArWink95} $0.114$--$0.193$) alongside $95.3\%$--$96.4\%$ observation coverage.}
+\label{fig:coverage_calibration}
+\end{figure}
+
+Following the multiway Cleveland dot-plot framework of \citet{cleveland1985elements} with the colorblind-safe qualitative palette of \citet{tol2021colour}, Figures~\ref{fig:coverage_calibration}--\ref{fig:halo_scaling}, Table~\ref{tab:suite3_tail}, and Supplement Tables~S2--S4 report all $R = 500$ stress-suite results ($B = 399$ Weibull type-6 quantiles; $T_{\mathrm{mgp}} = 0$ vs.\ $200$ in Supplement Table~S5). Using joint sequential Vecchia draws across every kriging-type comparator eliminates the $n_{\mathrm{test}}^{-1/2}$ areal artifact of site-independent sampling. Across Suites~1--4, SB-BPP (Proposed) delivers near-nominal areal coverage ($92.9\% \pm 0.8\%$ Suite~1, $95.6\% \pm 0.6\%$ Suite~2, $93.9\% \pm 0.8\%$ Suite~3, $94.8\% \pm 0.5\%$ Suite~4) and well-calibrated areal width ratios ($W/\mathrm{cal} = 0.91$--$1.00$). It also achieves the lowest or tied-lowest non-oracle areal Winkler95 scores ($0.121, 0.114, 0.161, 0.193$; \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} reaches $0.160$ in Suite~3). Pointwise latent coverage spans $96.0\%$--$97.2\%$, and symmetric observation $Y$ coverage spans $95.3\%$--$96.4\%$ with top or near-top observation Winkler95 and CRPS.
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Goal~3 Suite~3 (Heavy Right Tail) ($R=500$, $n=1{,}600$, $B=399$ Weibull type-6 quantiles, $\mathrm{LogNormal}(0.85) + \mathrm{Lomax}(3.4)$ errors outside Assumption~\ref{ass:A1} fourth-moment conditions). Panel~A reports $c_{\mathrm{df}}$ alongside areal and pointwise latent $f(s_0)$ calibration/sharpness; Panel~B reports observation $Y(s_0)$, asymmetric tails, 99th-percentile extremes, and CRPS across all 10 methods. Boldface marks best non-oracle method per metric (coverage closest to nominal $95\%$, $W/\mathrm{cal}$ closest to $1.00$, one-sided tails closest to $2.50\%$, \texttt{Exc99P} closest to $0.0100$, and lowest RMSE/Winkler/TailAsym/Brier99/Pinb99/CRPS, excluding \texttt{True Oracle GP}).}
+\label{tab:suite3_tail}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multicolumn{10}{c}{\textbf{Panel A: Areal Regional Mean \& Pointwise Latent $f(s_0)$ Calibration ($R=500$, $B=399$)}} \\
+\midrule
+Method & $c_{\mathrm{df}}$ & ArCov95 (\%) & ArW95 & ArRMSE & $W/\mathrm{cal}$ & ArWink95 & PtCov95 (\%) & PtRMSE & PtWink95 \\
+\midrule
+True Oracle GP & 1.000 & 95.3 $\pm$ 0.7 & 0.121 & 0.031 & 0.99 & 0.145 & 95.3 $\pm$ 0.1 & 0.314 & 1.499 \\
+\midrule
+\textbf{SB-BPP (Proposed)} & 1.225 & \textbf{93.9} $\pm$ 0.8 & 0.133 & \textbf{0.037} & \textbf{0.91} & 0.161 & 96.3 $\pm$ 0.1 & 0.360 & 1.862 \\
+SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 93.6 $\pm$ 0.8 & 0.131 & \textbf{0.037} & 0.89 & \textbf{0.160} & 96.2 $\pm$ 0.1 & 0.360 & 1.862 \\
+Hard-Partition Gaussian NNGP & 1.000 & 90.8 $\pm$ 0.9 & 0.121 & 0.038 & 0.81 & 0.175 & \textbf{95.2} $\pm$ 0.1 & 0.368 & 1.847 \\
+Cell-Wise Yeo-Johnson NNGP & 1.000 & 88.2 $\pm$ 1.0 & 0.112 & \textbf{0.037} & 0.77 & 0.174 & \textbf{95.2} $\pm$ 0.1 & \textbf{0.331} & \textbf{1.683} \\
+Global Stationary NNGP & 1.000 & 75.5 $\pm$ 1.3 & 0.127 & 0.054 & 0.60 & 0.331 & 94.2 $\pm$ 0.1 & 0.401 & 2.321 \\
+i.i.d.-Bagged Ablation & 1.015 & 92.9 $\pm$ 0.8 & 0.129 & \textbf{0.037} & 0.88 & 0.163 & 96.2 $\pm$ 0.1 & 0.360 & 1.865 \\
+i.i.d.-Bagged (matched $c_{\mathrm{df}}$) & 1.225 & 93.2 $\pm$ 0.8 & 0.131 & \textbf{0.037} & 0.89 & 0.163 & 96.2 $\pm$ 0.1 & 0.360 & 1.864 \\
+Coarse-Only Part.\ Ablation & 1.225 & 98.8 $\pm$ 0.3 & 0.253 & 0.047 & 1.38 & 0.259 & 58.8 $\pm$ 0.2 & 0.597 & 6.222 \\
+Global Coarse Ablation & 1.000 & 0.0 $\pm$ 0.0 & 0.066 & 0.433 & 0.04 & 15.681 & 5.8 $\pm$ 0.1 & 1.235 & 36.007 \\
+\midrule
+\multicolumn{10}{c}{\textbf{Panel B: Observation $Y(s_0)$ Calibration, Tail Asymmetry, 99th-Pct.\ Extremes, \& CRPS}} \\
+\midrule
+Method & YCov95 (\%) & YWidth & YWink95 & MissLo & MissHi & TailAsym & Exc99P (Brier99) & Pinb99 & CRPS \\
+\midrule
+True Oracle GP & 96.0 $\pm$ 0.0 & 3.382 & 5.232 & 0.12\% & 3.88\% & 0.0376 & 0.0050 (0.0099) & 0.0554 & 0.419 \\
+\midrule
+\textbf{SB-BPP (Proposed)} & 95.6 $\pm$ 0.1 & 3.456 & 4.930 & 1.97\% & 2.46\% & 0.0094 & 0.0109 (0.0099) & 0.0507 & \textbf{0.412} \\
+SB-BPP ($c_{\mathrm{df}}=1$) & 95.5 $\pm$ 0.1 & 3.451 & 4.930 & 2.00\% & 2.46\% & 0.0094 & 0.0109 (0.0099) & 0.0507 & \textbf{0.412} \\
+Hard-Partition Gaussian NNGP & \textbf{95.4} $\pm$ 0.1 & 3.364 & 5.356 & 0.33\% & 4.24\% & 0.0391 & 0.0055 (0.0101) & 0.0576 & 0.432 \\
+Cell-Wise Yeo-Johnson NNGP & \textbf{94.6} $\pm$ 0.1 & 3.050 & 5.123 & 0.96\% & 4.47\% & 0.0351 & \textbf{0.0094} (0.0102) & 0.0585 & 0.415 \\
+Global Stationary NNGP & 95.5 $\pm$ 0.1 & 3.592 & 5.559 & 0.77\% & 3.75\% & 0.0299 & \textbf{0.0106} (0.0104) & 0.0567 & 0.449 \\
+i.i.d.-Bagged Ablation & \textbf{95.4} $\pm$ 0.1 & 3.438 & 4.921 & \textbf{2.17\%} & \textbf{2.48\%} & \textbf{0.0090} & 0.0109 (\textbf{0.0098}) & \textbf{0.0505} & \textbf{0.412} \\
+i.i.d.-Bagged (matched $c_{\mathrm{df}}$) & \textbf{95.4} $\pm$ 0.1 & 3.440 & \textbf{4.920} & 2.14\% & \textbf{2.48\%} & 0.0091 & 0.0109 (\textbf{0.0098}) & \textbf{0.0505} & \textbf{0.412} \\
+Coarse-Only Part.\ Ablation & 44.1 $\pm$ 0.2 & 0.993 & 14.109 & 32.39\% & 23.54\% & 0.0889 & 0.0007 (0.0101) & 0.1747 & 0.580 \\
+Global Coarse Ablation & 5.0 $\pm$ 0.1 & 0.165 & 42.135 & 49.18\% & 45.79\% & 0.0438 & 0.0005 (0.0104) & 0.5174 & 1.107 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_extreme_tail_exceedance.png}
+\caption{\textbf{(a)} Diverging dumbbell plot \citep{cleveland1985elements} of Suite~3 (Heavy Right Tail, $R=500$, $n=1{,}600$, $B=399$ Weibull type-6 quantiles) pointwise observation $Y$ lower $2.5\%$ miscoverage (\texttt{MissLo25}, open circles) vs.\ upper $2.5\%$ miscoverage (\texttt{MissHi25}, filled circles) on a $0\%$--$5.5\%$ axis against the vertical dashed $2.5\%$ nominal one-sided line and shaded $[2\%, 3\%]$ band. Right-hand values report 99th-percentile pinball loss (\texttt{Pinb99}) and observation Winkler 95\% score (\texttt{YWink95}, lower is better). Empirical LOO copula inversion in \texttt{SB-BPP} restores near-symmetric tails ($1.97\%$ vs.\ $2.46\%$) and lowers \texttt{YWink95} ($4.93$ vs.\ $5.23$ Oracle, $5.36$ Hard-Partition NNGP) and \texttt{Pinb99} ($0.0507$ vs.\ $0.0554$--$0.0585$). \textbf{(b)} Log-scale sample size $n \in \{800, 1{,}600, 3{,}200\}$ (increasing infill density on fixed domain $A=36$, $M=36$, $L=6.0$, $L/\ell=6.0$) vs.\ empirical 95\% coverage ($\pm 1.96\,\mathrm{MCSE}$, $R=500$, $B=999$ Weibull type-6) of regional mean $\bar{\mu}_r$ under Gaussian (solid lines, filled markers) and $t_6$ errors (dashed lines, open markers), illustrating Proposition~\ref{prop:bagging_failure}. \texttt{i.i.d.-Bagged} (orange squares) collapses from $66.4\%$ to $37.2\%$ (Gaussian) and $68.2\%$ to $42.0\%$ ($t_6$), whereas \texttt{SB-BPP (Proposed)} (blue circles) maintains $88.0\%$--$93.8\%$ relative to the dashed $95\%$ target.}
+\label{fig:extreme_tail}
+\end{figure}
+
+Table~\ref{tab:suite3_tail} and Figure~\ref{fig:extreme_tail}a expose clear performance trade-offs under extreme right-tail contamination. Gaussian comparators, including \texttt{True Oracle GP}, suffer heavy one-sided miscoverage (\texttt{MissLo} $= 0.12\%$ vs.\ \texttt{MissHi} $= 3.88\%$, \texttt{TailAsym} $= 0.0376$; \texttt{Hard-Partition Gaussian NNGP} $0.33\%$ vs.\ $4.24\%$, \texttt{TailAsym} $= 0.0391$). By inverting the block-weighted empirical LOO distribution, \texttt{SB-BPP (Proposed)} restores near-symmetric tails (\texttt{MissLo} $= 1.97\%$, \texttt{MissHi} $= 2.46\%$, \texttt{TailAsym} $= 0.0094$). It also lowers \texttt{YWinkler95} ($4.930$ vs.\ $5.232$ Oracle and $5.356$ Hard-Partition NNGP), lowers \texttt{CRPS} ($0.412$ [$0.4115$ unrounded] vs.\ $0.419$ Oracle and $0.432$ Hard-Partition), and cuts \texttt{Pinb99} ($0.0507$ vs.\ $0.0554$--$0.0585$). Once 9-point Gauss--Hermite quadrature eliminates median-vs-mean bias on latent $f$, \texttt{Cell-Wise Yeo-Johnson NNGP} attains the lowest non-oracle pointwise latent \texttt{PtRMSE} ($0.331$ vs.\ $0.360$ \texttt{SB-BPP}) and \texttt{PtWinkler95} ($1.683$ vs.\ $1.862$) with $95.2\%$ \texttt{PtCov95}. However, without spatial-block uncertainty its areal coverage remains at $88.2\% \pm 1.0\%$ (\texttt{ArWink95} $= 0.174$), and its marginal transform leaves substantial upper-tail asymmetry (\texttt{TailAsym} $= 0.0351$, \texttt{Pinb99} $= 0.0585$). Across Suites~1--4, \texttt{SB-BPP}'s predicted 99th-percentile exceedance rate (\texttt{Exc99Pred} vs.\ nominal $0.0100$) equals $0.0114$ (Suite~1), $0.0095$ (Suite~2), $0.0109$ (Suite~3), and $0.0120$ (Suite~4), sitting $14\%$ and $20\%$ above nominal on sharp-cliff Suites~1 and~4. In Suite~4 (Supplement Table~S4), decomposing $c_{\mathrm{df}}$ from spatial blocking clarifies the covariate-slope gain: \texttt{SB-BPP (Proposed)} ($c_{\mathrm{df}} = 1.281$) reaches $95.2\% \pm 1.0\%$ ($\beta_1$) and $95.6\% \pm 0.9\%$ ($\beta_2$). By contrast, \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} ($87.2\% \pm 1.5\%$ / $87.6\% \pm 1.5\%$) matches \texttt{i.i.d.-Bagged Ablation} ($87.8\% \pm 1.5\%$ / $89.4\% \pm 1.4\%$, $c_{\mathrm{df}} = 1.022$), while \texttt{i.i.d.-Bagged (matched $c_{\mathrm{df}}$)} ($c_{\mathrm{df}} = 1.281$) reaches $95.0\% \pm 1.0\%$ / $96.2\% \pm 0.9\%$. Thus, on Suite~4 ($n = 1{,}600$), the covariate-coverage lift is driven by the finite-block scaling $c_{\mathrm{df}}$ rather than spatial blocking itself, whereas spatial blocking drives the regional-mean calibration gains in Goals~1--2 and the spatially structured covariate improvements in $n = 10{,}000$ CONUS (Table~\ref{tab:conus_main}). Note also that \texttt{Hard-Partition Gaussian NNGP} attains lower \texttt{PtRMSE} ($0.316$ vs.\ $0.326$) and \texttt{CRPS} ($0.344$ vs.\ $0.345$) on Suite~4's four-regime surface.
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Stage~1 Spatial GEB and Smooth-Controlled \v{S}id\'ak BCH Diagnostics across Suites~1--4 ($R=500$ replicates each; diagnostic counts from \texttt{results/\allowbreak sim\_\allowbreak diagnostics.csv}).}
+\label{tab:diagnostics}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Suite & Avg.\ Leaves (SD) & Dim-1 (\%) & Root MAE & $p^{\mathrm{BCH}} < 0.01$ & $s_{\mathrm{cliff}} > 0.5$ & $s_{\mathrm{cliff}} > 0.8$ & Ctr.\ Cliff ($s > 0.5$) \\
+\midrule
+Suite 1 (Sharp Jump) & 5.02 (0.99) & 100.00\% & 0.0043 & 470 / 500 & 479 / 500 & 456 / 500 & 479 / 495 (96.8\%) \\
+Suite 2 (Smooth Nonstat.) & 5.38 (1.07) & 99.80\% & 0.0549 & 7 / 500 & 16 / 500 & 4 / 500 & 8 / 308 (2.6\%) \\
+Suite 3 (Heavy Right Tail) & 4.29 (0.99) & 99.80\% & 0.0052 & 464 / 500 & 471 / 500 & 448 / 500 & 471 / 490 (96.1\%) \\
+Suite 4 (4-Regime + Cov.) & 5.08 (0.88) & 39.60\% & 0.0085 & 334 / 500 & 369 / 500 & 286 / 500 & 138 / 193 (71.5\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:diagnostics} verifies Stage~1 Spatial GEB and Corollary~\ref{cor:cliff} directly from \texttt{results/\allowbreak sim\_\allowbreak diagnostics.csv}. Because finite $c_0 = 1.5$ permits variance-reducing splits inside non-polynomial sinusoidal trends (mean leaf count $4.29$--$5.38$), the BCH score separates physical cliffs from smooth transitions. On centered splits ($|\hat{c} - 0.5| \le 0.06$), BCH detects the true cliff in $479/495$ ($96.8\%$) Suite~1 and $471/490$ ($96.1\%$) Suite~3 replicates while flagging only $8/308$ ($2.6\%$; $16/500$ overall root splits) false cliffs in smooth Suite~2. In four-regime Suite~4, adding the $q_{\mathrm{seg}} - 1$ segment main effects $\{\gamma_k\}$ to \eqref{eq:strip_reg} raises centered sign-changing cliff detection to $138/193$ ($71.5\%$, with $369/500$ overall root splits exceeding $s_{\mathrm{cliff}} = 0.5$). The remaining $28.5\%$ miss rate on centered sign-changing boundaries reflects finite-sample variance under the practical $G_n \le 8$ cluster cap (Corollary~\ref{cor:cliff}). Across boundary seam metrics, two trade-offs must be stated explicitly. First, on smooth Suite~2 (no mean jump), unpartitioned \texttt{Global Stationary NNGP} achieves the lowest non-oracle point error (\texttt{PtRMSE} $= 0.299$ vs.\ $0.308$ \texttt{SB-BPP}) and lowest \texttt{SeamRMSE\_True} ($0.293$ vs.\ $0.299$). Relative to \texttt{Hard-Partition Gaussian NNGP} across cuts introduced by Stage~1 partitioning, \texttt{SB-BPP} achieves an $\approx 19.0\%$ reduction in discovered-cut seam RMSE (\texttt{SeamRMSE\_Disc} $0.303$ vs.\ $0.374$, Figure~\ref{fig:halo_scaling}a; \texttt{SeamRMSE\_True} $0.299$ vs.\ $0.345$). Second, along true sharp cliffs in Suites~1, 3, and~4, \texttt{Hard-Partition Gaussian NNGP} achieves lower \texttt{SeamRMSE\_True} than \texttt{SB-BPP} ($0.361$ vs.\ $0.381$ in Suite~1; $0.430$ vs.\ $0.453$ in Suite~3; $0.378$ vs.\ $0.417$ in Suite~4). Conversely, \texttt{SB-BPP} achieves lower \texttt{SeamRMSE\_Disc} than \texttt{Hard-Partition Gaussian NNGP} on Suites~1 ($0.318$ vs.\ $0.351$) and~3 ($0.406$ vs.\ $0.440$), whereas \texttt{SB-BPP} is worse on Suite~4 ($0.383$ vs.\ $0.368$).
+
+\subsection{CONUS \texorpdfstring{$n = 10{,}000$}{n = 10,000} Benchmark and Wall-Clock Scaling}
+\label{subsec:sim_conus_scaling}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_halo_seam_and_scaling.png}
+\caption{\textbf{(a)} Dumbbell comparison of boundary seam RMSE within $0.06$ of discovered Stage-1 Spatial-GEB splits (\texttt{SeamRMSE\_Disc}, lower is better) across Suite~2 Smooth Nonstationary (filled circles; $8/308 = 2.60\%$ centered BCH false-cliff rate) vs.\ Suite~1 Sharp Jump (open diamonds; $479/495 = 96.8\%$ centered BCH cliff detection rate) over $R=500$ replicates ($n=1{,}600$, $B=399$ Weibull type-6). On smooth Suite~2, adaptive $C^2$ quintic halo blending lowers \texttt{SB-BPP} discovered-cut seam error by $\approx 19.0\%$ relative to \texttt{Hard-Partition Gaussian NNGP} ($0.303$ vs.\ $0.374$). Meanwhile, unpartitioned \texttt{Global Stationary NNGP} has no discovered cuts; its overall point RMSE is $0.299$ on Suite~2 and $0.326$ on Suite~1, and at the true cliff of Suite~1 it degrades ($0.625$ vs.\ $0.381$). \textbf{(b)} Log--log wall-clock total runtime scaling (seconds vs.\ training sample size $n \in \{1.6\mathrm{k}, 3.2\mathrm{k}, 6.4\mathrm{k}, 12.8\mathrm{k}, 25\mathrm{k}\}$; $R=10$, $n_{\mathrm{test}}=400$, $B=399$, $m_{\mathrm{tr}}=m_{\mathrm{te}}=16$, $d_{\mathrm{cov}}=2$, AMD EPYC 9V74 80-Core Processor, 2 OpenMP threads) against an $O(n)$ slope reference. Curves compare capped \texttt{SB-BPP} ($n_{\LOO} \le 1{,}200$, solid blue circles; $0.111\,\mathrm{s}$ to $0.252\,\mathrm{s}$ at $n=25{,}000$, $2.26\times$ for $15.6\times$ data), uncapped \texttt{SB-BPP} ($n_{\LOO} = n_r$, dashed open circles; $0.111\,\mathrm{s}$ to $0.437\,\mathrm{s}$, $3.94\times$), \texttt{Hard-Partition NNGP} (dashed orange squares; $0.071\,\mathrm{s}$ to $0.184\,\mathrm{s}$), and \texttt{Global Stationary NNGP} (dotted magenta triangles; $0.033\,\mathrm{s}$ to $0.044\,\mathrm{s}$).}
+\label{fig:halo_scaling}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_conus_precip_application.png}
+\caption{\textbf{CONUS $n=10{,}000$ orographic benchmark and holdout comparison.} \textbf{(a)}~One-replicate SB-BPP predicted latent precipitation anomalies $\hat{f}(s)$ ($n = 10{,}000$ training sites, $B = 399$, seed \texttt{20261299}, evaluated on a $40 \times 40$ grid from \texttt{results/\allowbreak sim\_\allowbreak conus\_\allowbreak map.csv}; five-stop diverging palette after \citealp{crameri2020misuse}, \texttt{vik}) across the normalized CONUS Albers domain $[0,1]^2$ spanning four physical orographic regimes (\texttt{Pacific / Sierra}, \texttt{Intermtn.}, \texttt{Great Plains}, and \texttt{Gulf / SE}). Overlays show a schematic U.S.\ coastline and state-boundary outline, the six fitted Spatial-GEB partition splits from \texttt{results/\allowbreak sim\_\allowbreak conus\_\allowbreak splits.csv} (solid line for the sharp cliff $s_{\mathrm{cliff}} \ge 0.5$ at $s_1 = 0.116$; dashed lines for smooth $C^2$ halo splits $s_{\mathrm{cliff}} < 0.5$), and the Great Plains watershed block-CV holdout rectangle $[0.60, 0.75] \times [0.45, 0.60]$. \textbf{(b)}~Cleveland dumbbell plots across the five core C++17 models ($R = 100$ replicates at $B = 399$) comparing Random Holdout (filled circles) versus Watershed Block CV (open triangles) on \texttt{CRPS}, \texttt{YWinkler95}, and \texttt{TailAsym}. CRAN \texttt{GpGp} and \texttt{LatticeKrig} baselines ($R = 20, B = 199$) are reported alongside all nine C++17 variants in Table~\ref{tab:conus_main} and Supplement Table~S6.}
+\label{fig:conus_application}
+\end{figure}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\caption{CONUS Orographic Precipitation Benchmark ($n=10{,}000$, $n_{\mathrm{test}}=2{,}000$, $R=100$ at $B=399$ for C++17 methods from \texttt{results/\allowbreak sim\_\allowbreak conus.csv}; $^\dagger R=20$ at $B=199$ for CRAN baselines from \texttt{results/\allowbreak sim\_\allowbreak conus\_\allowbreak cran.csv}, evaluated on the exact first $20$ replicate datasets exported by \texttt{sim\_\allowbreak cpp/\allowbreak sbbpp\_\allowbreak engine.cpp} (\texttt{--export-conus-dir}) with per-replicate \texttt{LKrig.sim.conditional} seeds and \texttt{LatticeKrig} observation noise \texttt{fit\$tau.MLE} added). Coverages in \% ($\pm$ MCSE); bold marks the best-calibrated or lowest-error value per protocol. For \texttt{GpGp}, latent \texttt{ArCov95}, \texttt{PtCov95}, and \texttt{ArWink} are marked \texttt{n/a} because \texttt{GpGp::cond\_sim} draws noisy observations $Y(s_0)$ rather than noiseless latent fields $f(s_0)$ (noisy CSV width ratio $W/\mathrm{cal}$ and posterior mean \texttt{PtRMSE} are retained). Complete diagnostics appear in Supplement Table~S6.}
+\label{tab:conus_main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+Protocol & Method & $c_{\mathrm{df}}$ & ArCov95 & $W/\mathrm{cal}$ & ArWink & PtCov95 & PtRMSE & YCov95 & YWink & CRPS & TAsym & $\beta_{1/2}$ Cov95 \\
+\midrule
+Random & \textbf{SB-BPP (Proposed)} & 1.279 & 80.3 $\pm$ 2.1 & 0.69 & 0.219 & \textbf{94.7} $\pm$ 0.1 & 0.276 & 95.7 $\pm$ 0.1 & 4.31 & \textbf{0.350} & 0.0066 & \textbf{75.0} / 78.0 \\
+Random & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 79.8 $\pm$ 2.1 & 0.68 & 0.224 & 94.5 $\pm$ 0.1 & 0.276 & 95.6 $\pm$ 0.1 & 4.31 & \textbf{0.350} & 0.0063 & 65.0 / 63.0 \\
+Random & Hard-Part.\ Gauss NNGP & 1.000 & 83.8 $\pm$ 1.8 & 0.79 & \textbf{0.177} & 93.8 $\pm$ 0.1 & 0.263 & 95.4 $\pm$ 0.1 & 4.74 & 0.366 & 0.0413 & n/a \\
+Random & Cell-Wise YJ NNGP & 1.000 & 77.3 $\pm$ 1.9 & 0.63 & 0.221 & 92.6 $\pm$ 0.1 & \textbf{0.250} & 94.6 $\pm$ 0.1 & 4.53 & 0.353 & 0.0402 & n/a \\
+Random & Global Stat.\ NNGP & 1.000 & 51.0 $\pm$ 1.8 & 0.32 & 0.851 & 90.5 $\pm$ 0.3 & 0.315 & \textbf{95.1} $\pm$ 0.2 & 5.01 & 0.388 & 0.0353 & n/a \\
+Random & i.i.d.-Bagged Ablation & 1.006 & 80.8 $\pm$ 2.0 & 0.67 & 0.229 & 94.2 $\pm$ 0.1 & 0.276 & 95.5 $\pm$ 0.1 & \textbf{4.30} & \textbf{0.350} & \textbf{0.0060} & 50.0 / 50.0 \\
+Random & i.i.d.-Bagged (matched $c_{\mathrm{df}}$) & 1.279 & 80.8 $\pm$ 2.0 & 0.68 & 0.228 & 94.3 $\pm$ 0.1 & 0.276 & 95.6 $\pm$ 0.1 & \textbf{4.30} & \textbf{0.350} & 0.0061 & 56.0 / 64.0 \\
+Random & Coarse-Only Ablation & 1.279 & \textbf{92.0} $\pm$ 1.5 & \textbf{0.97} & 0.301 & 56.2 $\pm$ 0.3 & 0.513 & 40.3 $\pm$ 0.2 & 13.06 & 0.509 & 0.1119 & 74.0 / \textbf{80.0} \\
+Random & Global Coarse Ablation & 1.000 & 1.5 $\pm$ 0.6 & 0.01 & 16.916 & 1.3 $\pm$ 0.0 & 0.930 & 1.0 $\pm$ 0.0 & 33.95 & 0.857 & 0.1287 & n/a \\
+Random & \texttt{GpGp} (CRAN, v1.0.0)$^\dagger$ & n/a & n/a & 0.66 & n/a & n/a & 0.286 & 95.8 $\pm$ 0.2 & 4.84 & 0.379 & 0.0328 & n/a \\
+Random & \texttt{LatticeKrig} (CRAN, v9.4.1)$^\dagger$ & n/a & 52.5 $\pm$ 3.6 & 0.30 & 0.888 & 90.8 $\pm$ 0.2 & 0.278 & 95.8 $\pm$ 0.2 & 4.83 & 0.379 & 0.0344 & n/a \\
+\midrule
+Block CV & \textbf{SB-BPP (Proposed)} & 1.281 & 93.0 $\pm$ 2.6 & 0.96 & 1.258 & 97.4 $\pm$ 0.7 & 0.310 & 95.8 $\pm$ 0.5 & \textbf{4.09} & \textbf{0.351} & 0.0294 & 89.0 / \textbf{83.0} \\
+Block CV & SB-BPP ($c_{\mathrm{df}}=1$) & 1.000 & 92.0 $\pm$ 2.7 & 0.91 & 1.316 & 96.9 $\pm$ 0.7 & 0.310 & 95.6 $\pm$ 0.5 & \textbf{4.09} & 0.352 & 0.0304 & 72.0 / 70.0 \\
+Block CV & Hard-Part.\ Gauss NNGP & 1.000 & 72.0 $\pm$ 4.5 & 0.54 & 2.380 & 88.6 $\pm$ 1.5 & 0.324 & 95.2 $\pm$ 0.2 & 4.43 & 0.375 & 0.0419 & n/a \\
+Block CV & Cell-Wise YJ NNGP & 1.000 & 68.0 $\pm$ 4.7 & 0.48 & 2.673 & 86.2 $\pm$ 1.8 & 0.334 & 93.1 $\pm$ 0.5 & 4.31 & 0.368 & 0.0487 & n/a \\
+Block CV & Global Stat.\ NNGP & 1.000 & 98.0 $\pm$ 1.4 & 1.33 & \textbf{1.159} & 98.9 $\pm$ 0.3 & 0.323 & 97.4 $\pm$ 0.1 & 4.52 & 0.386 & \textbf{0.0233} & n/a \\
+Block CV & i.i.d.-Bagged Ablation & 1.006 & 89.0 $\pm$ 3.1 & 0.87 & 1.341 & \textbf{96.2} $\pm$ 0.9 & 0.310 & \textbf{95.1} $\pm$ 0.6 & 4.11 & 0.354 & 0.0333 & 59.0 / 52.0 \\
+Block CV & i.i.d.-Bagged (matched $c_{\mathrm{df}}$) & 1.281 & 89.0 $\pm$ 3.1 & 0.88 & 1.329 & 96.3 $\pm$ 0.9 & 0.310 & 95.2 $\pm$ 0.6 & 4.11 & 0.354 & 0.0329 & 67.0 / 64.0 \\
+Block CV & Coarse-Only Ablation & 1.281 & 71.0 $\pm$ 4.6 & 0.52 & 2.889 & 60.8 $\pm$ 2.2 & 0.448 & 46.0 $\pm$ 1.4 & 11.05 & 0.478 & 0.2775 & \textbf{90.0} / \textbf{83.0} \\
+Block CV & Global Coarse Ablation & 1.000 & 0.0 $\pm$ 0.0 & 0.01 & 21.105 & 1.0 $\pm$ 0.1 & 0.666 & 0.8 $\pm$ 0.1 & 30.11 & 0.759 & 0.5932 & n/a \\
+Block CV & \texttt{GpGp} (CRAN, v1.0.0)$^\dagger$ & n/a & n/a & 1.72 & n/a & n/a & \textbf{0.246} & 97.6 $\pm$ 0.1 & 4.59 & 0.364 & 0.0235 & n/a \\
+Block CV & \texttt{LatticeKrig} (CRAN, v9.4.1)$^\dagger$ & n/a & \textbf{95.0} $\pm$ 5.0 & \textbf{1.01} & 1.214 & 98.1 $\pm$ 0.9 & 0.326 & 97.4 $\pm$ 0.2 & 4.66 & 0.389 & 0.0251 & n/a \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:conus_main} and Figure~\ref{fig:conus_application} reveal a direct trade-off between random-holdout and block-CV calibration across the $n = 10{,}000$ CONUS benchmark. C++17 methods run $R=100$ replicates at $B=399$, while CRAN \texttt{GpGp} and \texttt{LatticeKrig} run $R=20$ at $B=199$ Weibull type-6 quantiles on the exact first $20$ synthetic CONUS replicate datasets exported by \texttt{sim\_\allowbreak cpp/\allowbreak sbbpp\_\allowbreak engine.cpp} via \texttt{--export-conus-dir} with per-replicate \texttt{LKrig.sim.conditional} seeds. On Random Holdout across the four nonstationary regimes, SB-BPP ($c_{\mathrm{df}} = 1.279$) attains the lowest unrounded \texttt{CRPS} ($0.350$ [$0.3499$ unrounded] vs.\ $0.379$ for both \texttt{GpGp} and \texttt{LatticeKrig}) and lowest \texttt{Brier99} ($0.0094$, tied with \texttt{i.i.d.-Bagged} and both CRAN baselines, Supplement Table~S6). It also achieves close-to-nominal 99th-percentile exceedance calibration ($0.0101$ vs.\ nominal $0.0100$) and near-nominal pointwise latent coverage ($94.7\% \pm 0.1\%$). Its tail miscoverage is nearly symmetric (\texttt{TailAsym} $= 0.0066$ vs.\ $0.0413$ Hard-Partition NNGP, $0.0328$ \texttt{GpGp}, and $0.0344$ \texttt{LatticeKrig}). On fixed-effect slopes, SB-BPP reaches $75.0\% \pm 4.4\% / 78.0\% \pm 4.2\%$, ahead of \texttt{i.i.d.-Bagged (matched $c_{\mathrm{df}}$)} ($56.0\% / 64.0\%$) and \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} ($65.0\% / 63.0\%$). However, its Random-Holdout areal coverage exhibits a clear shortfall ($80.3\% \pm 2.1\%$, $W/\mathrm{cal} = 0.69$, \texttt{ArWink} $= 0.219$), trailing \texttt{Hard-Partition Gaussian NNGP} ($83.8\% \pm 1.8\%$, \texttt{ArWink} $= 0.177$) and falling short of the $95\%$ target for fixed-effect slopes ($75.0\% / 78.0\%$). A plausible explanation is that finite-sample $36$-block resampling slightly under-disperses when holdout sites interleave inside dense regions ($n_{\mathrm{est}} \le 400$ per-leaf fitting variance). Meanwhile, \texttt{Cell-Wise YJ NNGP} drops to $77.3\%$ areal coverage despite achieving the lowest \texttt{PtRMSE} ($0.250$). CRAN \texttt{LatticeKrig} (with \texttt{fit\$tau.MLE} added) attains $95.8\%$ observation coverage (\texttt{CRPS} $= 0.379$, \texttt{YWink} $= 4.83$) while dropping to $52.5\%$ latent areal coverage ($W/\mathrm{cal} = 0.30$, \texttt{ArWink} $= 0.888$). By contrast, on Watershed Block CV ($[0.60, 0.75] \times [0.45, 0.60]$ inside the Great Plains interior), SB-BPP achieves well-calibrated areal coverage ($93.0\% \pm 2.6\%$, $W/\mathrm{cal} = 0.96$, \texttt{ArWink} $= 1.258$) and near-nominal \texttt{YCov95} ($95.8\%$). It also records the lowest \texttt{CRPS} ($0.351$ vs.\ $0.364$ \texttt{GpGp}, $0.389$ \texttt{LatticeKrig}) and lowest \texttt{YWinkler95} ($4.09$ vs.\ $4.59$ \texttt{GpGp}, $4.66$ \texttt{LatticeKrig}). On spatially correlated covariates, SB-BPP ($89.0\% \pm 3.1\% / 83.0\% \pm 3.8\%$) delivers coverage gains of $+17$ and $+13$ percentage points over \texttt{SB-BPP ($c_{\mathrm{df}}=1$)} ($72.0\% / 70.0\%$) and $+22$ and $+19$ percentage points over \texttt{i.i.d.-Bagged (matched $c_{\mathrm{df}}$)} ($67.0\% / 64.0\%$), confirming genuine spatial-blocking gains. Meanwhile, \texttt{GpGp} attains lower \texttt{PtRMSE} ($0.246$ vs.\ $0.310$) and \texttt{TailAsym} ($0.0235$ vs.\ $0.0294$), while \texttt{Global Stationary NNGP} attains the lowest block \texttt{ArWink} ($1.159$). At $R=20$, \texttt{LatticeKrig} attains $95.0\% \pm 5.0\%$ areal coverage with $W/\mathrm{cal} = 1.01$ and \texttt{ArWink} $= 1.214$. Across protocols, \texttt{GpGp} latent metrics (\texttt{ArCov95}, \texttt{PtCov95}, \texttt{ArWink}) are marked \texttt{n/a} because \texttt{GpGp::cond\_sim} simulates noisy $Y(s_0)$ draws rather than latent $f(s_0)$. Runtime contrasts remain large at $n = 10{,}000$: SB-BPP completes in $0.81\,\mathrm{s}$ ($805.5\,\mathrm{ms}$ random / $803.3\,\mathrm{ms}$ block) in C++17 versus $55.1\,\mathrm{s}$ ($66.0\,\mathrm{s}$ block) for \texttt{GpGp} and $358.3\,\mathrm{s}$ ($412.0\,\mathrm{s}$ block) for \texttt{LatticeKrig}.
+
+Figure~\ref{fig:halo_scaling}b and Supplement Table~S7 document wall-clock runtime scaling on an AMD EPYC 9V74 80-Core Processor with 2 OpenMP threads (the timed code is single-threaded; $R=10$, $B=399$, $n_{\mathrm{test}}=400$, $m_{\mathrm{tr}}=m_{\mathrm{te}}=16$, $d_{\mathrm{cov}}=2$). The scaling design draws uniform sites on $[0, 1]^2$ with two $\mathcal{N}(0, 1)$ covariates, a mean jump at $s_1 = 0.5$, and i.i.d.\ Gaussian noise of SD $0.6$ with no spatial random field. With the default LOO cap ($n_{\LOO} \le 1200$), total fit-plus-predict runtime rises from $111.1 \pm 0.7\,\mathrm{ms}$ ($n=1{,}600$) to $199.1 \pm 7.4\,\mathrm{ms}$ ($n=12{,}800$) and $251.5 \pm 8.7\,\mathrm{ms}$ ($0.252\,\mathrm{s}$) at $n = 25{,}000$ ($2.26\times$ runtime for $15.6\times$ training sites). With the uncapped setting ($n_{\LOO} = n_r$), runtime rises from $110.9 \pm 0.8\,\mathrm{ms}$ ($n=1{,}600$) to $276.6 \pm 7.4\,\mathrm{ms}$ ($n=12{,}800$) and $437.1 \pm 12.7\,\mathrm{ms}$ ($0.437\,\mathrm{s}$) at $n = 25{,}000$ ($3.94\times$ runtime for $15.6\times$ data, versus $70.8 \to 183.6\,\mathrm{ms}$ for \texttt{Hard-Partition Gaussian NNGP} and $33.1 \to 44.0\,\mathrm{ms}$ for \texttt{Global Stationary NNGP}). Over $n \in [1{,}600, 25{,}000]$, runtime exhibits sublinear, fixed-overhead-dominated scaling because fixed $B = 399$ block ridge solves, $n_{\mathrm{est}} \le 400$ Vecchia estimation, and $n_{\mathrm{test}} = 400$ prediction dominate small-$n$ runtimes before the $O(n)$ Stage-1 GEB scan and uncapped LOO computations emerge at larger $n$ ($1.74\times$ uncapped-to-capped ratio at $n=25{,}000$).
+
+% =============================================================================
+\section{Real-Data Application: NOAA GHCN CONUS Precipitation Anomalies}
+\label{sec:ghcn_protocol}
+% =============================================================================
+
+\subsection{Station Validation Data, Covariates, and Evaluation Protocol}
+\label{subsec:ghcn_data}
+
+Gridded precipitation products such as PRISM are themselves elevation-regression interpolations \citep{daly2008physiographically}, so holding out PRISM grid cells tests re-interpolation of a model rather than prediction of physical gauge observations. Our validation target is therefore direct monthly precipitation totals (mm) aggregated from NOAA GHCN-Daily station observations \citep{menne2012overview} (\texttt{2023.csv.gz} and \texttt{ghcnd-stations.txt}), requiring at least $28$ valid daily \texttt{PRCP} records with blank quality-control flag (\texttt{QFLAG}) per station-month inside the CONUS domain ($\mathrm{lat} \in [24.5^\circ, 49.5^\circ]$, $\mathrm{lon} \in [-125.0^\circ, -66.5^\circ]$, valid elevations in $(-150, 4500)\,\mathrm{m}$). At each station $s$, PRISM 1991--2020 30-year monthly precipitation normals \citep{daly2008physiographically} are bilinearly sampled strictly as a climatological baseline covariate alongside station elevation and log Haversine coastal distance (computed to a hand-entered 54-vertex outline of the Pacific, Gulf, and Atlantic coastlines, excluding the Great Lakes):
+\begin{align*}
+Y(s) &= \mathrm{PRCP}_{\mathrm{GHCN}, 2023\mathrm{-}m}(s) - \mathrm{Normal}_{\mathrm{PRISM}, 1991\text{--}2020, m}(s), \\
+X_{\mathrm{cov}}(s) &= \big(\texttt{elev\_z},\, \texttt{normal\_z},\, \texttt{coast\_z}\big)^\top.
+\end{align*}
+
+The benchmark evaluates six alternate months of 2023 (\texttt{2023-01}, \texttt{2023-03}, \texttt{2023-05}, \texttt{2023-07}, \texttt{2023-09}, \texttt{2023-11}), pre-specifying the calendar schedule, station QC rules, Snyder Albers projection, random split seeds, and core \texttt{bspmgp} settings (fixed before any evaluation). Later updates refined the validation instrumentation and baselines without altering month selection or station inclusion. Specifically, these updates replaced heuristic regions with official USGS WBD HUC-2 containment and Thiessen station weighting, switched block CV to contiguous easting bands plus a $100\,\mathrm{km}$ buffered subset, added \texttt{LatticeKrig} observation noise and Gauss--Hermite Yeo--Johnson integration, clipped block-CV basin quadrature to each held-out band, and passed per-split seeds to \texttt{LKrig.sim.conditional}. January 2023 captures an extreme California Atmospheric River landfall sequence ($y_{\mathrm{anom}} \in [-285.5, 622.3]\,\mathrm{mm}$), while the remaining five months span spring snowmelt, summer convection, and autumn fronts ($[-213.1, 433.1]\,\mathrm{mm}$ across March--November). Across all six months, ingestion yields 104{,}585 valid station-month records across 23{,}061 unique CONUS stations ($16{,}988$ Jan, $16{,}929$ Mar, $17{,}905$ May, $18{,}045$ Jul, $17{,}587$ Sep, $17{,}131$ Nov). All coordinates are projected via analytical Snyder Albers Equal-Area Conic (\texttt{EPSG:5070}, km; $\phi_1 = 29.5^\circ$, $\phi_2 = 45.5^\circ$, $\lambda_0 = -96.0^\circ$, $\phi_0 = 23.0^\circ$, GRS80 ellipsoid) and normalized by the single shared CONUS extent $S_{\mathrm{conus}} = 4{,}606.1\,\mathrm{km}$ into $[0, 1]^2$, preserving $1:1$ isotropic physical geometry. Stations are assigned via strict polygon containment (\texttt{sf::st\_within}) against the official USGS Watershed Boundary Dataset (WBD) HUC-2 polygons (\texttt{01}--\texttt{18}), retrieved from the USGS National Map WBD MapServer with \texttt{maxAllowableOffset} $= 0.01^\circ$ ($\approx 1\,\mathrm{km}$ boundary generalization, four-decimal-place resolution suitable for HUC-2 macro-basins and our $25\,\mathrm{km}$ grid). This yields $23{,}060$ exact matches plus $1$ coastal-edge nearest-polygon snap with zero centroid fallback (Supplement Figure~S1a). Regional basin estimands are evaluated as Thiessen equal-area weighted averages of held-out station observations, weighting each held-out gauge in an active basin by its Voronoi share of $25\,\mathrm{km}$ Albers grid cells ($14{,}449$ equal-area cells across all $18/18$ WBD polygons; unweighted station averages are tracked in Supplement Table~S9). Because only discrete station anomalies are observed on GHCN-Daily, these area-weighted station means provide an empirical areal proxy rather than a direct evaluation of the continuous latent integral $T_h(f)$ in Theorem~\ref{thm:calibration}.
+
+Within each month, \texttt{analysis/\allowbreak ghcn\_\allowbreak prism/\allowbreak run\_\allowbreak ghcn\_\allowbreak station\_\allowbreak analysis.R} evaluates three validation subsets across two holdout designs under R~4.6.2 (\texttt{bspmgp}~0.4.0, \texttt{GpGp}~1.0.0, \texttt{LatticeKrig}~9.4.1, \texttt{data.table}~1.18.6.1; SHA256 manifest in \texttt{results/\allowbreak ghcn\_\allowbreak data\_\allowbreak manifest.txt}):
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Random Station Holdout (30 splits; 5 splits/month):} Uniform $80\%/20\%$ station splits using fixed seeds \texttt{202601}--\texttt{202605} ($104{,}595$ held-out station evaluations).
+\item \textbf{Contiguous Spatial-Block CV (30 folds; 5 folds/month):} Five genuinely contiguous easting quintile bands spanning Fold~1 (West Coast, mean width $\approx 1{,}374\,\mathrm{km}$, median distance to training $654$--$698\,\mathrm{km}$, max $1{,}405\,\mathrm{km}$) through Folds~2--4 (Intermountain, Plains, Midwest/South, mean width $702$--$847\,\mathrm{km}$) to Fold~5 (East Coast, mean width $935\,\mathrm{km}$), with zero tile shuffling ($104{,}585$ out-of-sample evaluations; Supplement Figure~S1b). For regional scoring under contiguous block CV, a HUC-2 basin is evaluated in a fold only when at least $5$ stations and $15\%$ of that month's basin stations fall inside the held-out band (for basins with at least $10$ stations that month; $6$--$12$ fold-month splits per basin). In each evaluated fold, the $25\,\mathrm{km}$ Thiessen quadrature grid is clipped to the intersection of the WBD polygon with the held-out easting band so boundary stations do not absorb area weight outside the held-out fold.
+\item \textbf{Buffered Spatial-Block Subset ($100\,\mathrm{km}$ interior buffer, \texttt{spatial\_block\_cv\_buf100}):} Evaluates the subset of contiguous block-CV stations located $\ge 100\,\mathrm{km}$ from the nearest training station ($80{,}237$ deep-extrapolation station evaluations; Supplement Figure~S1b).
+\end{enumerate}
+All five comparators generate $B = 199$ joint predictive draws per split/fold and evaluate coverage and tail quantiles using Weibull rank-adjusted type-6 empirical quantiles ($95.00\%$ exact nominal two-sided level and $1.00\%$ 99th-percentile exceedance calibration):
+(1) \textbf{SB-BPP (\texttt{bspmgp})} ($T_{\mathrm{mgp}} = 0$, $M_{1\mathrm{d}} = 6$, $m_{\mathrm{tr}} = m_{\mathrm{te}} = 16$, pure base-R) with $h_{\mathrm{halo}} = 0.06$ and \texttt{min\_leaf} $= 200$. Relative to the $S_{\mathrm{conus}} = 4{,}606.1\,\mathrm{km}$ continental extent, on the denser continental network ($n \approx 17{,}000$/month) we use a tighter relative halo $h_{\mathrm{halo}} = 0.06$ ($\approx 276\,\mathrm{km}$) to resolve coastal and mountain transitions without over-smoothing, and we use \texttt{min\_leaf} $= 200$ to keep the 15-parameter local Wendland-plus-covariate fits well-conditioned;
+(2) \textbf{Hard-Partition Gaussian NNGP} (identical Stage~1 tree, $h_{\mathrm{eff}} = 0$, joint sequential Vecchia);
+(3) \textbf{Cell-Wise Yeo-Johnson NNGP} (cell-wise profile-MLE transform + joint sequential Vecchia, with latent-to-observation conditional moments integrated via 9-point Gauss--Hermite quadrature; latent draws only, whereas Section~5 scores observation draws);
+(4) \textbf{CRAN \texttt{GpGp}} \citep{guinness2018permutation} (\texttt{matern\_isotropic}, \texttt{m\_seq = c(10, 30)}, \texttt{cond\_sim} with $m=30$); and
+(5) \textbf{CRAN \texttt{LatticeKrig}} \citep{nychka2015latticekrig} (\texttt{nlevel = 3}, \texttt{NC = 16}, \texttt{a.wght = 4.5}, \texttt{LKrig.sim.conditional} with split-specific RNG seed and estimated observation-noise standard deviation \texttt{fit\$tau.MLE} added).
+
+\subsection{Pooled Station, Hydrologic Basin, and Tail Reliability Results}
+\label{subsec:ghcn_eval}
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Pooled 6-Month NOAA GHCN-Daily 2023 Benchmark across 104{,}585 station-month records (23{,}061 stations; 6 months $\times$ 5 splits/folds; $B=199$ joint draws with Weibull type-6 quantiles; R~4.6.2, \texttt{bspmgp}~0.4.0, \texttt{GpGp}~1.0.0, \texttt{LatticeKrig}~9.4.1 with split-specific \texttt{LKrig.sim.conditional} seeds and \texttt{fit\$tau.MLE} added). Panel~A reports station-level metrics ($\pm$ MCSE over 30 splits/folds) for Random Holdout ($104{,}595$ evaluations), full contiguous Spatial-Block CV ($104{,}585$), and the $\ge 100\,\mathrm{km}$ interior buffered subset ($80{,}237$); times of the two matched-partition comparators exclude the shared Stage~1 fit. Panel~B averages across all 18 official USGS WBD HUC-2 basins using Thiessen $25\,\mathrm{km}$ equal-area weighting (clipped to each held-out easting band under Block CV); for \texttt{ArCov95} and \texttt{ArWink95}, $\pm$ is the mean over the 18 basins of the basin-level month MCSE, not the standard error of the 18-basin mean. Boldface marks closest-to-nominal-95\% coverage, $W/\mathrm{cal}$ closest to $1.00$, and lowest error/score per protocol. Monthly and per-basin breakdowns (including unweighted station averages) appear in Supplement Tables~S8--S9.}
+\label{tab:ghcn_pooled}
+\setlength{\tabcolsep}{1.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+\multicolumn{11}{c}{\textbf{Panel A: Pooled 6-Month Station Metrics (30 Random Splits, 30 Contiguous Easting-Band Folds, and $\ge 100\,\mathrm{km}$ Buffered Subset)}} \\
+\midrule
+Protocol & Method & RMSE & CRPS & YCov95 (\%) & YW95 & YWk95 & TAsym & B99 & Pinb99 & Time (s) \\
+\midrule
+Random & \textbf{SB-BPP (\texttt{bspmgp})} & 20.83 $\pm$ 0.93 & 9.89 $\pm$ 0.49 & 95.68 $\pm$ 0.09 & 85.6 & 116.2 & \textbf{0.0039} & 0.0056 & 0.865 & 14.7 \\
+Random & Hard-Part.\ Gauss NNGP & 21.08 $\pm$ 0.95 & 10.18 $\pm$ 0.50 & 94.47 $\pm$ 0.16 & 78.5 & 115.2 & 0.0086 & 0.0055 & 0.867 & 8.7 \\
+Random & Cell-Wise YJ NNGP & 21.41 $\pm$ 0.96 & 9.99 $\pm$ 0.50 & 94.53 $\pm$ 0.14 & 76.8 & \textbf{108.8} & 0.0053 & 0.0054 & \textbf{0.810} & 8.8 \\
+Random & \texttt{GpGp} (CRAN Vecchia) & \textbf{19.72} $\pm$ 0.82 & \textbf{9.81} $\pm$ 0.45 & \textbf{94.68} $\pm$ 0.14 & 77.6 & 121.7 & 0.0055 & \textbf{0.0053} & 0.920 & 122.8 \\
+Random & \texttt{LatticeKrig} (CRAN MR) & 23.14 $\pm$ 1.02 & 11.80 $\pm$ 0.58 & 94.59 $\pm$ 0.14 & 92.2 & 142.8 & 0.0082 & 0.0068 & 1.139 & 271.9 \\
+\midrule
+Block CV & \textbf{SB-BPP (\texttt{bspmgp})} & 74.28 $\pm$ 12.42 & 40.94 $\pm$ 7.72 & 87.15 $\pm$ 3.14 & 200.2 & 518.0 & 0.0880 & \textbf{0.0143} & 5.585 & 14.5 \\
+Block CV & Hard-Part.\ Gauss NNGP & 114.84 $\pm$ 24.10 & 72.72 $\pm$ 16.14 & 64.04 $\pm$ 5.19 & 101.4 & 2207.2 & 0.2733 & 0.0440 & 32.070 & 8.8 \\
+Block CV & Cell-Wise YJ NNGP & 2412.91 $\pm$ 2325.57 & 1000.60 $\pm$ 947.43 & 62.41 $\pm$ 5.19 & 248.8 & 37366.1 & 0.2659 & 0.0559 & 33.541 & 9.0 \\
+Block CV & \texttt{GpGp} (CRAN Vecchia) & \textbf{41.32} $\pm$ 4.09 & \textbf{23.14} $\pm$ 2.37 & \textbf{92.30} $\pm$ 1.94 & 156.5 & \textbf{304.0} & 0.0534 & 0.0216 & 3.319 & 108.1 \\
+Block CV & \texttt{LatticeKrig} (CRAN MR) & 51.69 $\pm$ 4.51 & 37.28 $\pm$ 2.53 & 98.70 $\pm$ 0.27 & 473.2 & 487.2 & \textbf{0.0043} & 0.0479 & \textbf{2.853} & 280.5 \\
+\midrule
+Buf 100\,km & \textbf{SB-BPP (\texttt{bspmgp})} & 79.57 $\pm$ 12.99 & 45.40 $\pm$ 8.44 & 85.78 $\pm$ 3.51 & 216.2 & 572.2 & 0.1036 & \textbf{0.0160} & 6.195 & 14.5 \\
+Buf 100\,km & Hard-Part.\ Gauss NNGP & 122.83 $\pm$ 25.31 & 81.28 $\pm$ 17.68 & 59.33 $\pm$ 5.70 & 104.6 & 2483.4 & 0.3136 & 0.0530 & 35.848 & 8.8 \\
+Buf 100\,km & Cell-Wise YJ NNGP & 2519.59 $\pm$ 2424.49 & 1090.46 $\pm$ 1029.72 & 57.53 $\pm$ 5.69 & 266.4 & 40714.1 & 0.3072 & 0.0672 & 37.252 & 9.0 \\
+Buf 100\,km & \texttt{GpGp} (CRAN Vecchia) & \textbf{44.03} $\pm$ 4.33 & \textbf{25.14} $\pm$ 2.60 & \textbf{91.73} $\pm$ 2.18 & 166.5 & \textbf{331.0} & 0.0621 & 0.0257 & 3.677 & 108.1 \\
+Buf 100\,km & \texttt{LatticeKrig} (CRAN MR) & 55.66 $\pm$ 4.72 & 42.29 $\pm$ 2.58 & 99.53 $\pm$ 0.14 & 555.0 & 560.8 & \textbf{0.0029} & 0.0585 & \textbf{3.232} & 280.5 \\
+\bottomrule
+\end{tabular}%
+}
+
+\vspace{4pt}
+\setlength{\tabcolsep}{6.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+\multicolumn{7}{c}{\textbf{Panel B: All-18 Official USGS WBD HUC-2 Basins (Thiessen $25\,\mathrm{km}$ Equal-Area Weighted; $\pm$ Mean Basin-Level Month MCSE)}} \\
+\midrule
+Protocol & Method & ArCov95 (\%) & ArW95 (mm) & ArRMSE (mm) & $W/\mathrm{cal}$ & ArWink95 \\
+\midrule
+Random & \textbf{SB-BPP (\texttt{bspmgp})} & 95.4 $\pm$ 3.3 & 13.4 & 3.0 & 1.19 & 17.0 $\pm$ 4.3 \\
+Random & Hard-Part.\ Gauss NNGP & \textbf{95.0} $\pm$ 3.7 & 12.3 & 3.0 & 1.13 & 16.6 $\pm$ 5.1 \\
+Random & Cell-Wise YJ NNGP & 94.6 $\pm$ 4.0 & 11.8 & 3.1 & \textbf{1.03} & \textbf{16.1} $\pm$ 4.9 \\
+Random & \texttt{GpGp} (CRAN Vecchia) & 96.1 $\pm$ 3.2 & 13.6 & \textbf{2.9} & 1.27 & 17.3 $\pm$ 4.1 \\
+Random & \texttt{LatticeKrig} (CRAN MR) & 97.6 $\pm$ 1.6 & 14.7 & 3.0 & 1.32 & 17.8 $\pm$ 4.0 \\
+\midrule
+Block CV & \textbf{SB-BPP (\texttt{bspmgp})} & 81.5 $\pm$ 12.0 & 140.7 & 54.7 & 0.81 & 396.6 $\pm$ 218.5 \\
+Block CV & Hard-Part.\ Gauss NNGP & 35.8 $\pm$ 10.4 & 24.6 & 83.3 & 0.20 & 2311.1 $\pm$ 755.9 \\
+Block CV & Cell-Wise YJ NNGP & 32.2 $\pm$ 10.9 & 43.4 & 1397.7 & 0.19 & 23377.0 $\pm$ 22039.7 \\
+Block CV & \texttt{GpGp} (CRAN Vecchia) & 88.9 $\pm$ 7.5 & 72.0 & \textbf{22.5} & \textbf{0.98} & \textbf{183.1} $\pm$ 81.6 \\
+Block CV & \texttt{LatticeKrig} (CRAN MR) & \textbf{100.0} $\pm$ 0.0 & 386.5 & 33.9 & 2.97 & 386.5 $\pm$ 46.9 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_ghcn_conus_202301.png}
+\caption{\textbf{January 2023 CONUS anomaly field, adaptive interval widths, and HUC-2 regional coverage.} \textbf{(a)}~January 2023 NOAA GHCN held-out station precipitation anomaly ($\mathrm{mm}$; $n = 3{,}398$ held-out stations in random split~1, observed range $[-251.6, +622.3]\,\mathrm{mm}$, projected in Albers Equal-Area \texttt{EPSG:5070}, five-stop diverging palette after \citealp{crameri2020misuse}, \texttt{vik}, centered at $0$, over a schematic CONUS coastline and state-boundary outline). \textbf{(b)}~SB-BPP adaptive 95\% predictive interval width ($\mathrm{mm}$; range $[38.5, 355.4]\,\mathrm{mm}$, mean $84.7\,\mathrm{mm}$, nine-stop sequential palette after \citealp{crameri2020misuse}, \texttt{batlow\_r}) overlaid with the $6$ Spatial-GEB \v{S}id\'ak BCH partition cuts from split~1 (solid lines denote cliff splits $s_{\mathrm{cliff}} \ge 0.5$; dashed lines denote smooth $C^2$ transitions; all six are smooth in this split). \textbf{(c)}~Pooled 6-month random-holdout Thiessen equal-area 95\% coverage across all 18 official USGS WBD HUC-2 hydrologic regions ($30$ splits; see Supplement Figure~S1a for official WBD polygon boundaries and station assignments).}
+\label{fig:ghcn_conus}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_ghcn_ca_ar_and_reliability.png}
+\caption{\textbf{California Atmospheric River zoom, random-holdout PIT uniformity, and upper-tail reliability.} \textbf{(a)}~Zoomed California / Sierra-Nevada Atmospheric River diagnostic (January 2023 random split~1, $n = 186$ held-out stations in the California and Sierra Nevada window, $\mathrm{lon}\in[-124.5^\circ,-114.0^\circ]$, $\mathrm{lat}\in[32.0^\circ,43.0^\circ]$; SB-BPP predictive mean in $[-90.2, +359.8]\,\mathrm{mm}$, five-stop diverging palette after \citealp{crameri2020misuse}, \texttt{vik}, over a schematic coastline and state-boundary outline). Black rings highlight the $88/186$ stations exceeding the 95th percentile of the held-out stations of that split ($q_{0.95} = 103.3\,\mathrm{mm}$), while empirical 95\% coverage is evaluated across all $186$ held-out stations in the window (\texttt{SB-BPP} $94.6\%$, \texttt{Cell-Wise YJ} $93.5\%$, \texttt{Hard-Partition} $90.9\%$, \texttt{GpGp} $73.1\%$, \texttt{LatticeKrig} $68.3\%$). \textbf{(b)}~Multi-month pooled 10-decile PIT density under Random Holdout ($104{,}595$ station evaluations across all 5 methods; SB-BPP deciles lie in $[0.0931, 0.1033]$ with $\mathrm{MAD} = 0.0025$ vs.\ $0.0264$--$0.0433$ for comparators) against the uniform $0.10$ line and 95\% binomial band; contiguous easting-band fold geometry is shown in Supplement Figure~S1b. \textbf{(c)}~Multi-month pooled upper-tail reliability curve at $\tau = 0.95$ comparing predicted exceedance probability against empirical exceedance rate with $\pm 95\%$ binomial intervals on SB-BPP.}
+\label{fig:ghcn_ca_pit}
+\end{figure}
+
+Table~\ref{tab:ghcn_pooled}, Figures~\ref{fig:ghcn_conus}--\ref{fig:ghcn_ca_pit}, Supplement Figure~S1, and Supplement Tables~S8--S9 establish the full empirical contrast across 104{,}585 real station-month records using paired month-level differences (comparator minus SB-BPP, $\pm$ month-level standard error over the six months). Under Random Holdout ($104{,}595$ evaluations), SB-BPP achieves $10.4\times$--$17.0\times$ lower 10-decile PIT MAD ($\mathrm{MAD} = 0.0025$ across decile range $[0.0931, 0.1033]$, Figure~\ref{fig:ghcn_ca_pit}b, vs.\ $0.0264$ \texttt{Cell-Wise YJ}, $0.0306$ \texttt{Hard-Partition}, $0.0385$ \texttt{LatticeKrig}, and $0.0433$ \texttt{GpGp}). It also attains the lowest tail asymmetry (\texttt{TailAsym} $= 0.0039$ vs.\ $0.0053$--$0.0086$). Across paired monthly comparisons under Random Holdout, SB-BPP outperforms \texttt{LatticeKrig} on every proper score in $6/6$ months (\texttt{PtRMSE} $+2.31 \pm 0.34$, \texttt{CRPS} $+1.91 \pm 0.23$, \texttt{YWink95} $+26.5 \pm 3.9$; \texttt{Pinb99} $+0.274 \pm 0.038$ and \texttt{Brier99} $+0.0012 \pm 0.0003$). Against \texttt{GpGp}, SB-BPP wins on \texttt{YWink95} ($+5.4 \pm 2.1$, $4/6$ months) and extreme \texttt{Pinb99} ($+0.055 \pm 0.019$, $5/6$ months). The two methods tie on \texttt{CRPS} ($-0.08 \pm 0.20$, $3/6$ months each), while \texttt{GpGp} achieves lower \texttt{PtRMSE} ($-1.11 \pm 0.44$, $5/6$ months). Meanwhile, \texttt{Cell-Wise YJ NNGP} attains lower random-holdout \texttt{YWink95} ($-7.4 \pm 1.5$, $6/6$ months) and \texttt{Pinb99} ($-0.055 \pm 0.021$, $5/6$ months). Conversely, SB-BPP outperforms \texttt{Cell-Wise YJ} on \texttt{PtRMSE} ($+0.59 \pm 0.12$, $6/6$ months), \texttt{CRPS} ($+0.10 \pm 0.04$, $5/6$ months), \texttt{TailAsym}, and PIT uniformity. On Thiessen-weighted HUC-2 regional averages under Random Holdout (Table~\ref{tab:ghcn_pooled}b, Figure~\ref{fig:ghcn_conus}c), the five methods differ by less than the typical basin-level MCSE (\texttt{ArCov95} $= 94.6\%$--$97.6\%$, mean basin-level month MCSE $1.6\%$--$4.0\%$; \texttt{SB-BPP} $95.4\% \pm 3.3\%$, \texttt{ArWink95} $= 17.0 \pm 4.3$ vs.\ $16.1$--$17.8$). Region~03 (South Atlantic--Gulf) is the one basin where all five methods are below or at $90\%$ under random holdout ($80.0\%$ to $90.0\%$ of $30$ splits). Adaptive local partitioning also contrasts sharply with global stationary smoothing on the single January 2023 random split~1 diagnostic (Figures~\ref{fig:ghcn_conus}a--b and~\ref{fig:ghcn_ca_pit}a; $n = 186$ held-out stations in the California and Sierra Nevada window, $\mathrm{lon}\in[-124.5^\circ,-114.0^\circ]$, $\mathrm{lat}\in[32.0^\circ,43.0^\circ]$, of which $88$ exceed the 95th percentile of the held-out stations of that split, $103.3\,\mathrm{mm}$; single-split binomial SE $\approx 1.7$--$3.4$ percentage points before spatial dependence). Here \texttt{SB-BPP} expands interval widths smoothly across CONUS ($38.5$--$355.4\,\mathrm{mm}$, mean $84.7\,\mathrm{mm}$) to attain $94.6\% \pm 1.7\%$ window coverage (mean width $188.2\,\mathrm{mm}$). The other two local comparators perform similarly: \texttt{Cell-Wise YJ NNGP} reaches $93.5\% \pm 1.8\%$ (width $161.0\,\mathrm{mm}$) and \texttt{Hard-Partition Gaussian NNGP} reaches $90.9\% \pm 2.1\%$ (width $174.4\,\mathrm{mm}$). By contrast, global stationary \texttt{GpGp} ($73.1\% \pm 3.3\%$, width $83.2\,\mathrm{mm}$) and \texttt{LatticeKrig} ($68.3\% \pm 3.4\%$, width $98.7\,\mathrm{mm}$) under-cover steep coastal gradients.
+
+Under Contiguous Easting-Band Extrapolation (\texttt{spatial\_block\_cv}, $104{,}585$ evaluations, and the $\ge 100\,\mathrm{km}$ buffered subset \texttt{spatial\_block\_cv\_buf100}, $80{,}237$ evaluations), holding out $700$--$1{,}400\,\mathrm{km}$ macro-regions exposes a clear local-versus-global extrapolation trade-off across all five methods. Global stationary \texttt{GpGp} leads on \texttt{CRPS} ($-17.8 \pm 6.6$ full, $-20.3 \pm 7.4$ buffered, $6/6$ months) and \texttt{PtRMSE} ($-33.0 \pm 10.4$ full, $-35.5 \pm 11.2$ buffered, $6/6$ months). It also leads on \texttt{YWink95} ($-214.0 \pm 143.6$ full, $-241.1 \pm 160.0$ buffered, $4/6$ months) and band-clipped HUC-2 areal Winkler ($183.1 \pm 81.6$ vs.\ $396.6 \pm 218.5$ for \texttt{SB-BPP}, where $\pm$ is the mean basin-level month MCSE). A plausible explanation is that a single global stationary Mat\'ern covariance smoothly reverts toward the physical covariate mean across unmonitored coast-to-interior gaps, whereas local partitioned Wendland trends extrapolate less reliably into unobserved macro-regions. Multiresolution \texttt{LatticeKrig} also achieves lower \texttt{PtRMSE} than \texttt{SB-BPP} ($-22.6 \pm 9.2$ full, $-23.9 \pm 9.9$ buffered, $4/6$ months) and ties \texttt{SB-BPP} on \texttt{CRPS} ($-3.7 \pm 5.8$ full, $-3.1 \pm 6.7$ buffered, $3/6$ months each). However, it over-covers ($98.7\%$ full, $99.5\%$ buffered) with $2.4\times$ wider intervals ($473.2$ vs.\ $200.2\,\mathrm{mm}$) and worse \texttt{Brier99} ($0.0479$ vs.\ $0.0143$ full, $0.0585$ vs.\ $0.0160$ buffered, $6/6$ months). Meanwhile, \texttt{SB-BPP} and \texttt{GpGp} tie statistically on \texttt{Brier99} ($+0.0073 \pm 0.0075$ full, $+0.0096 \pm 0.0082$ buffered, within $1.2$ SE, \texttt{SB-BPP} lower in $4/6$ months) and exhibit comparable pooled block-CV PIT MAD ($0.0280$ vs.\ $0.0314$, without month-level SEs). On extreme \texttt{Pinb99} and \texttt{YWink95} under block CV, \texttt{SB-BPP} outperforms \texttt{GpGp} in $4/6$ months on \texttt{Pinb99} and outperforms \texttt{LatticeKrig} in $5/6$ months on \texttt{Pinb99} and $4/6$ months on \texttt{YWink95}. Yet one single Pacific-coast extrapolation fold (\texttt{2023-09} Fold~1: \texttt{PtRMSE} $= 296.9$, \texttt{Cov95} $= 17.9\%$, \texttt{YWink95} $= 5{,}083.3$, \texttt{Pinb99} $= 99.05$) pulls \texttt{SB-BPP}'s 30-fold pooled mean \texttt{Pinb99} to $5.58 \pm 3.24$ and \texttt{YWink95} to $518.0 \pm 166.6$. On the buffered subset, the same fold lifts \texttt{Pinb99} to $6.19 \pm 3.58$ and \texttt{YWink95} to $572.2 \pm 183.6$ (paired \texttt{GpGp} minus \texttt{SB-BPP} \texttt{Pinb99} $-2.52 \pm 3.34$). This excursion illustrates the localized extrapolation hazard of partitioned models across wide unmonitored coastal bands, even though \texttt{SB-BPP} still avoids the very large block-CV errors of \texttt{Hard-Partition NNGP} (\texttt{YWink95} $= 2{,}207$ / $2{,}483$, \texttt{Pinb99} $= 32.07$ / $35.85$) and \texttt{Cell-Wise YJ NNGP} (\texttt{YWink95} $= 37{,}366$ / $40{,}714$). Finally, pure base-R \texttt{bspmgp} requires just $14.7\,\mathrm{s}$ (Random) and $14.5\,\mathrm{s}$ (Block CV) per split versus $122.8\,\mathrm{s}$ / $108.1\,\mathrm{s}$ for \texttt{GpGp} ($7.5\times$--$8.4\times$ faster) and $271.9\,\mathrm{s}$ / $280.5\,\mathrm{s}$ for \texttt{LatticeKrig} ($18.5\times$--$19.4\times$ faster).
+
+% =============================================================================
+\section{Discussion and Conclusion}
+\label{sec:discussion}
+% =============================================================================
+
+SB-BPP demonstrates that MCMC-free predictive inference can reconcile formal spatial-block calibration with sharp non-Gaussian local prediction through matched scale separation. Setting $T_{\mathrm{mgp}} = 0$ clarifies the theoretical structure: at $c_{\mathrm{df}} = 1$, the $\Exp(1)$ spatial-block Bayesian bootstrap provides exact block-empirical martingale posterior uncertainty for regional averages and covariates without double-counting variance via forward RLS loops. Paired with exact $v_0$ propagation and block-weighted empirical LOO innovations, hybrid sequential Vecchia conditioning aligns both pointwise and joint regional predictive variance.
+
+Furthermore, comparing SB-BPP directly against competing spatial methods reveals two sharp empirical boundaries. First, on GHCN Random Holdout across dense-to-moderate monitoring with abrupt coastal gradients and heavy-tailed storms, pure base-R SB-BPP outperforms \texttt{GpGp}, \texttt{LatticeKrig}, and \texttt{Cell-Wise YJ NNGP} on PIT uniformity ($\mathrm{MAD} = 0.0025$ vs.\ $0.0264$--$0.0433$), and has the lowest mean \texttt{TailAsym} ($0.0039$; within about one standard error of \texttt{GpGp}). It outperforms \texttt{LatticeKrig} across all GHCN random-holdout scores in $6/6$ months ($18.5\times$--$19.4\times$ faster than \texttt{LatticeKrig}; $7.5\times$--$8.4\times$ faster than \texttt{GpGp}), and outperforms \texttt{GpGp} on random-holdout \texttt{YWink95} ($4/6$ months) and \texttt{Pinb99} ($5/6$ months). On the single-split California and Sierra Nevada window diagnostic ($n=186$), SB-BPP joins the two other local partitioned comparators ($90.9\%$--$94.6\%$, widths $161.0$--$188.2\,\mathrm{mm}$) in outperforming global \texttt{GpGp} ($73.1\%$, $83.2\,\mathrm{mm}$) and \texttt{LatticeKrig} ($68.3\%$, $98.7\,\mathrm{mm}$). Second, SB-BPP does not outperform the comparators everywhere. On synthetic CONUS Random Holdout, it under-covers areal means ($80.3\%$ vs.\ $83.8\%$ \texttt{Hard-Partition}, \texttt{ArWink} $0.219$ vs.\ $0.177$) and trails \texttt{Cell-Wise YJ NNGP} on \texttt{PtRMSE} ($0.276$ vs.\ $0.250$). On synthetic CONUS Block CV, \texttt{GpGp} attains lower \texttt{PtRMSE} ($0.246$ vs.\ $0.310$) and \texttt{LatticeKrig} ($R=20$) attains $95.0\%$ areal coverage and $W/\mathrm{cal}=1.01$, while SB-BPP wins \texttt{CRPS} ($0.351$) and \texttt{YWink95} ($4.09$). On GHCN Random Holdout, \texttt{GpGp} has lower \texttt{PtRMSE} ($-1.11 \pm 0.44$) while \texttt{Cell-Wise YJ} has lower \texttt{YWink95} ($-7.4 \pm 1.5$) and \texttt{Pinb99} ($-0.055 \pm 0.021$). Across contiguous $700$--$1{,}400\,\mathrm{km}$ GHCN macro-region extrapolation (both full and $100\,\mathrm{km}$ buffered), global stationary \texttt{GpGp} wins \texttt{CRPS}, \texttt{PtRMSE}, \texttt{YWink95}, and band-clipped HUC-2 \texttt{ArWink95}, while \texttt{LatticeKrig} achieves lower \texttt{PtRMSE} ($4/6$ months). In addition, a single coastal fold (\texttt{2023-09} Fold~1) pulls \texttt{SB-BPP}'s pooled block-CV \texttt{Pinb99} ($5.58 \pm 3.24$) above \texttt{LatticeKrig} ($2.85$) and \texttt{GpGp} ($3.32$).
+
+Beyond the CONUS validation presented here, SB-BPP can be applied in the same way to other regions; this is untested here. Portability requires only projecting station coordinates into a regionally appropriate area-preserving planar system (such as continental Albers or Lambert azimuthal equal-area coordinates) and supplying domain-relevant physical covariates (e.g., elevation, climatological normals, coastal proximity, or land-surface indices). Practitioners should nonetheless respect the structural regime boundary revealed by our experiments: local partitioned predictive bagging excels across heterogeneous networks with regime discontinuities, nonstationary ranges, and extreme storms, whereas global stationary Gaussian processes remain preferable when forecasting across unmonitored continental-scale $700$--$1{,}400\,\mathrm{km}$ extrapolation gaps.
+
+\paragraph{Practical Guidance, Limitations, and Concluding Synthesis.}
+Our theory and benchmarks recommend choosing spatial block grids ($M_{1\mathrm{d}} = 6$, $M = 36$) whose physical width exceeds local Mat\'ern correlation ranges ($L_n \gg \hat{\ell}_r$), applying finite-block DOF scaling $c_{\mathrm{df}, r}$ for spatially varying covariates, keeping $T_{\mathrm{mgp}} = 0$, and monitoring block-level extrapolation distances. We also recommend pairing $m_{\mathrm{tr}} = m_{\mathrm{te}} = 16$ sequential neighbors with smooth-controlled \v{S}id\'ak BCH boundary scoring ($h_{\mathrm{halo}} = 0.08$ on $1{,}600$--$10{,}000$ domains or $0.06$ with \texttt{min\_leaf} $= 200$ across continental $n \approx 17{,}000$ networks, $d_\perp = 4$, $q_{\mathrm{seg}} = 2$, $G_{\max} = 8$). In addition, the contiguous block-CV averages depend strongly on one Pacific-coast extrapolation fold (\texttt{2023-09} Fold~1, where SB-BPP coverage falls to $17.9\%$). Three open directions remain: replacing axis-aligned GEB trees with oblique or Voronoi partitions along curved orographic barriers, regularizing local ridge trend extrapolation across wide unmonitored gaps, and bagging ensembles of Spatial GEB trees to propagate partition uncertainty across weak splits. Overall, SB-BPP provides a fast, reproducible, MCMC-free predictive-Bayesian toolkit bridging nonstationary local tail fidelity, spatial-block uncertainty quantification, and practical large-scale environmental deployment.
+
+% =============================================================================
+\section*{Supplementary Material, Availability, Funding, Acknowledgments, and AI Disclosure}
+\label{sec:endmatter}
+% =============================================================================
+
+\paragraph{Supplementary Material.}
+Supplementary Material provides the global symbol glossary (Table~S1), Technical Lemmas~S1.1--S1.4, technical proofs and variance derivations for Theorems~\ref{thm:geb}--\ref{thm:calibration}, Corollaries~\ref{cor:cliff} and~\ref{cor:regional}, Lemma~\ref{lem:comonotonic}, Proposition~\ref{prop:bagging_failure}, and the optional $T_{\mathrm{mgp}} > 0$ forward RLS ablation (Section~S1). It also presents full data-generating equations, Supplement Figure~S1, and Supplement Tables~S2--S9 covering Suites~1, 2, 4, full CONUS metrics with CRAN baselines, $T_{\mathrm{mgp}} = 0$ vs.\ $200$, AMD EPYC runtime scaling, per-month GHCN-Daily 2023 station benchmarks, and all-18 HUC-2 hydrologic basin metrics (Section~S2). Finally, it summarizes software, CI, and executed Section~5 pipeline verification details for \texttt{bspmgp}~v0.4.0 (Section~S3).
+
+\paragraph{Data and Code Availability.}
+The code and results for this paper are available at \url{https://github.com/M2LabOrg/bsp-mgp-paper} (release tag \texttt{v1.0.0}): the OpenMP C++17 simulation engine (\texttt{sim\_\allowbreak cpp/\allowbreak sbbpp\_\allowbreak engine.cpp}), random seeds, Section~5 NOAA GHCN-Daily/PRISM/WBD extraction and scoring scripts with SHA-256 input manifests, figure generation scripts, benchmark summary CSVs, and a snapshot of the \texttt{bspmgp}~v0.4.0 base-R package (\texttt{Imports: stats} only). The package is maintained at \url{https://github.com/M2LabOrg/bspmgp}, and version 0.4.0 is archived on Zenodo (\url{https://doi.org/10.5281/zenodo.24948044}). NOAA GHCN-Daily observations are publicly archived by NCEI (\url{https://www.ncei.noaa.gov/pub/data/ghcn/daily/}), PRISM 30-year normals are provided by Oregon State University (\url{https://prism.oregonstate.edu}), and official USGS WBD boundaries are provided by the USGS National Map.
+
+\paragraph{Funding.}
+This research was supported by personal funding; no external grant funding was received.
+
+\paragraph{Acknowledgments.}
+The author thanks the PRISM Climate Group at Oregon State University \citep{daly2008physiographically}, NOAA NCEI \citep{menne2012overview}, and the USGS National Map for open environmental data infrastructure; the authors of the foundational predictive-Bayesian, spatial resampling, Vecchia/NNGP, and multiresolution frameworks built upon and discussed here \citep{fong2023martingale,datta2016hierarchical,lahiri2003clt,nychka2015latticekrig,guinness2018permutation,agnoletto2026rls,wang2026bagged,sha2026geb,wiemann2026sparse,fu2026nnngp,johnson2026laplace,rooijakkers2026mpcp}; the R Core Team and GCC/OpenMP contributors; and Fabio Crameri and Paul Tol for colorblind-safe visualization palettes \citep{crameri2020misuse,tol2021colour}.
+
+\paragraph{AI Disclosure.}
+Large language model assistants (Google Gemini models accessed via Antigravity) were used under the author's direction to assist with literature synthesis, derivation and checking of proofs, R and C++17 software implementation, figure generation, and manuscript drafting and editing; additional pre-submission review was carried out with Claude (Anthropic) and Codex (OpenAI), and Claude also drafted revisions to proofs and text arising from that review. The author directed all methodological decisions and reviewed the outputs.
+
+\bibliographystyle{apalike}
+\bibliography{refs}
+
+\end{document}

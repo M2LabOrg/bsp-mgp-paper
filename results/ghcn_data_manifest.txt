@@ -1,0 +1,13 @@
+Download & Prep UTC Timestamp: 2026-12-05T06:41:30.494457+00:00
+c0269123866a93632092b211a78aa8263a48ebcf8636e361b80351d1b6822056  data/ghcn_prism/ghcnd-stations.txt  (11441526 bytes)
+ae58b8ce347201cbc74a274b1218841c204575585ad716a1fc522b1f2999d7cc  data/ghcn_prism/2023.csv.gz  (177375877 bytes)
+0bf617760fafaa4e45a60a115fb260e1b3a983d72f35664314766a9584be942d  data/ghcn_prism/wbd_huc2/wbd_huc2_conus.geojson  (438925 bytes)
+812c927ae41bd369c0bd98dd4c07bacf1e3d589740c6bca14f7194da54fad1cd  data/ghcn_prism/wbd_huc2_quadrature_25km.csv  (1072949 bytes)
+6aeba522945b856a121bd7876fadc3484b8dae407eb3a6fc957e819e8dd8453b  prep_meta/wbd_huc2_conus_boundaries.csv  (217114 bytes)
+931504c03ed1d4a1a08f337d0f7935d07c02e0aaa7a7e87d366e0096d92692c6  data/ghcn_prism/ghcn_2023_station_months_prepared.csv  (15692351 bytes)
+39154341dce5e8b59fdd2dc751be1d9d2329538cf27ebcdf01392100dcf22295  data/ghcn_prism/prism_normals/PRISM_ppt_30yr_normal_4km_01.zip  (3161505 bytes)
+bb219d135fa59244ba080c51c0694fb2d2d5d6c58176661099f00be830ddc026  data/ghcn_prism/prism_normals/PRISM_ppt_30yr_normal_4km_03.zip  (3133862 bytes)
+d5f0ae461ae878f5f42b6b8df5faaae5729e5f1732e066cf55233eb125ac6193  data/ghcn_prism/prism_normals/PRISM_ppt_30yr_normal_4km_05.zip  (3163928 bytes)
+e49197565fcad28d4d9538e12ce1deceec600f40ed52770796980e6cbcc14f7d  data/ghcn_prism/prism_normals/PRISM_ppt_30yr_normal_4km_07.zip  (3176554 bytes)
+2c073ad4c99299fbd1767e670bbb55956a7fe62d4c25f41127ccd2ef107ab0af  data/ghcn_prism/prism_normals/PRISM_ppt_30yr_normal_4km_09.zip  (3183954 bytes)
+645d0118f69accc2524cc9e52e4b87a9a66e14a3be310b2ab7a97c162107e0f1  data/ghcn_prism/prism_normals/PRISM_ppt_30yr_normal_4km_11.zip  (3160502 bytes)

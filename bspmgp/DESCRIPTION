@@ -1,0 +1,26 @@
+Package: bspmgp
+Type: Package
+Title: Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Fields
+Version: 0.4.0
+Date: 2026-11-30
+Authors@R: person("Michel d. S.", "Mesquita", email = "michel@m2lab.org", role = c("aut", "cre"),
+    comment = c(ORCID = "0000-0002-4556-5414"))
+Description: Implements the three-stage MCMC-free Spatial-Block Bagged
+    Predictive Posteriors (SB-BPP) methodology for nonstationary, non-Gaussian
+    spatial fields (the package name 'bspmgp' reflects an earlier working name
+    for the method, Bagged Spatial-Partition Martingale Posteriors): (1) Spatial
+    Greedy Empirical Bayes (Spatial GEB) partitioning via closed-form
+    Normal-Inverse-Gamma marginal log-likelihoods with two-stage coarse-to-fine
+    split search, fractional leaf trimming, and a Smooth-Controlled Sidak
+    Bester-Conley-Hansen (BCH) cluster-robust boundary discontinuity score;
+    (2) a local Matern-3/2 Vecchia/NNGP residual layer with hybrid sequential
+    conditioning, exact v0-consistent coarse basis propagation, and
+    Gaussian-copula empirical leave-one-out innovations; and (3) Exp(1)
+    spatial-block bagging with finite-block degrees-of-freedom scaling, adaptive
+    C2 quintic halo blending, and comonotonic predictive sampling across smooth
+    seams.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports: stats
+Suggests: testthat (>= 3.0.0), utils
+RoxygenNote: 7.3.2

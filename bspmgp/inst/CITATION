@@ -1,0 +1,26 @@
+year <- "2026"
+vers <- paste("R package version", meta$Version)
+author_me <- person(c("Michel", "d.", "S."), "Mesquita", email = "michel@m2lab.org",
+                    comment = c(ORCID = "0000-0002-4556-5414"))
+
+bibentry(
+  bibtype = "Article",
+  header  = "To cite the method and its evaluation, please use:",
+  author  = author_me,
+  title   = "Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Environmental Fields",
+  journal = "arXiv preprint",
+  year    = year,
+  doi     = "10.48550/arXiv.[ARXIV_ID]",
+  note    = "arXiv:[ARXIV_ID]"
+)
+
+bibentry(
+  bibtype = "Manual",
+  header  = "To cite the software, please use:",
+  author  = author_me,
+  title   = "bspmgp: Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Fields",
+  year    = year,
+  note    = vers,
+  url     = "https://github.com/M2LabOrg/bspmgp",
+  doi     = "10.5281/zenodo.24948044"
+)

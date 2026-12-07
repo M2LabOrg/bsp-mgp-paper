@@ -1,0 +1,141 @@
+=== Chunk: g1_small ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: Intel(R) Xeon(R) 6973P-C | OpenMP threads: 2
+only=goal1 | reps_override=-1 | B_override=999 | suite_id=-1 | n_val=-1 | g1_cell=-2
+========================================================================
+[Goal 1] Completed round2_goal1_thm3a.csv + round2_goal12_stage1.csv (R=500, B=999).
+Total wall time: 765.0 s.
+=== Chunk: g1_c10 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: INTEL(R) XEON(R) PLATINUM 8573C | OpenMP threads: 2
+only=goal1 | reps_override=-1 | B_override=999 | suite_id=-1 | n_val=-1 | g1_cell=10
+========================================================================
+[Goal 1] Completed round2_goal1_thm3a.csv + round2_goal12_stage1.csv (R=500, B=999).
+Total wall time: 487.5 s.
+=== Chunk: g1_c11 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 7763 64-Core Processor | OpenMP threads: 2
+only=goal1 | reps_override=-1 | B_override=999 | suite_id=-1 | n_val=-1 | g1_cell=11
+========================================================================
+[Goal 1] Completed round2_goal1_thm3a.csv + round2_goal12_stage1.csv (R=500, B=999).
+Total wall time: 454.5 s.
+=== Chunk: g1_c12 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 7763 64-Core Processor | OpenMP threads: 2
+only=goal1 | reps_override=-1 | B_override=999 | suite_id=-1 | n_val=-1 | g1_cell=12
+========================================================================
+[Goal 1] Completed round2_goal1_thm3a.csv + round2_goal12_stage1.csv (R=500, B=999).
+Total wall time: 449.1 s.
+=== Chunk: g2_n800 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: Intel(R) Xeon(R) 6975P-C | OpenMP threads: 2
+only=goal2 | reps_override=-1 | B_override=999 | suite_id=-1 | n_val=800 | g1_cell=-1
+========================================================================
+[Goal 2] Completed round2_goal2_factorial.csv (R=500, B=999).
+Total wall time: 186.8 s.
+=== Chunk: g2_n1600 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 9V45 96-Core Processor | OpenMP threads: 2
+only=goal2 | reps_override=-1 | B_override=999 | suite_id=-1 | n_val=1600 | g1_cell=-1
+========================================================================
+[Goal 2] Completed round2_goal2_factorial.csv (R=500, B=999).
+Total wall time: 196.0 s.
+=== Chunk: g2_n3200 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 7763 64-Core Processor | OpenMP threads: 2
+only=goal2 | reps_override=-1 | B_override=999 | suite_id=-1 | n_val=3200 | g1_cell=-1
+========================================================================
+[Goal 2] Completed round2_goal2_factorial.csv (R=500, B=999).
+Total wall time: 599.5 s.
+=== Chunk: g3_s0 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 9V74 80-Core Processor | OpenMP threads: 2
+only=goal3 | reps_override=-1 | B_override=399 | suite_id=0 | n_val=-1 | g1_cell=-1
+========================================================================
+[Goal 3] Suite=sharp_jump R=500 B=399 wall=290.2s | avg_leaves=5.02 root_eval=500 cliff_s>0.5=479 (ctr 479/495)
+Total wall time: 290.2 s.
+=== Chunk: g3_s1 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 7763 64-Core Processor | OpenMP threads: 2
+only=goal3 | reps_override=-1 | B_override=399 | suite_id=1 | n_val=-1 | g1_cell=-1
+========================================================================
+[Goal 3] Suite=smooth_nonstationary R=500 B=399 wall=592.6s | avg_leaves=5.38 root_eval=500 cliff_s>0.5=16 (ctr 8/308)
+Total wall time: 592.6 s.
+=== Chunk: g3_s2 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 7763 64-Core Processor | OpenMP threads: 2
+only=goal3 | reps_override=-1 | B_override=399 | suite_id=2 | n_val=-1 | g1_cell=-1
+========================================================================
+[Goal 3] Suite=extreme_right_tail R=500 B=399 wall=343.1s | avg_leaves=4.29 root_eval=500 cliff_s>0.5=471 (ctr 471/490)
+Total wall time: 343.1 s.
+=== Chunk: g3_s3 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: INTEL(R) XEON(R) PLATINUM 8573C | OpenMP threads: 2
+only=goal3 | reps_override=-1 | B_override=399 | suite_id=3 | n_val=-1 | g1_cell=-1
+========================================================================
+[Goal 3] Suite=multi_regime_cov R=500 B=399 wall=313.6s | avg_leaves=5.08 root_eval=500 cliff_s>0.5=369 (ctr 138/193)
+Total wall time: 313.6 s.
+=== Chunk: tm_s0 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 9V74 80-Core Processor | OpenMP threads: 2
+only=tmgp | reps_override=-1 | B_override=399 | suite_id=0 | n_val=-1 | g1_cell=-1
+========================================================================
+[T_mgp Ablation] Completed round2_tmgp_ablation.csv (R=500, B=399).
+Total wall time: 139.2 s.
+=== Chunk: tm_s1 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 7763 64-Core Processor | OpenMP threads: 2
+only=tmgp | reps_override=-1 | B_override=399 | suite_id=1 | n_val=-1 | g1_cell=-1
+========================================================================
+[T_mgp Ablation] Completed round2_tmgp_ablation.csv (R=500, B=399).
+Total wall time: 297.7 s.
+=== Chunk: tm_s2 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 7763 64-Core Processor | OpenMP threads: 2
+only=tmgp | reps_override=-1 | B_override=399 | suite_id=2 | n_val=-1 | g1_cell=-1
+========================================================================
+[T_mgp Ablation] Completed round2_tmgp_ablation.csv (R=500, B=399).
+Total wall time: 161.5 s.
+=== Chunk: tm_s3 ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 9V74 80-Core Processor | OpenMP threads: 2
+only=tmgp | reps_override=-1 | B_override=399 | suite_id=3 | n_val=-1 | g1_cell=-1
+========================================================================
+[T_mgp Ablation] Completed round2_tmgp_ablation.csv (R=500, B=399).
+Total wall time: 160.2 s.
+=== Chunk: conus ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz | OpenMP threads: 2
+only=conus | reps_override=-1 | B_override=399 | suite_id=-1 | n_val=-1 | g1_cell=-1
+========================================================================
+[CONUS] conus_precip_random R=100 B=399 wall=253.2s
+[CONUS] conus_precip_block R=100 B=399 wall=254.0s
+Total wall time: 507.1 s.
+=== Chunk: scaling ===
+========================================================================
+SB-BPP Round-2 ADEMP Benchmark Suite (Weibull type-6 quantiles)
+CPU: AMD EPYC 9V74 80-Core Processor | OpenMP threads: 2
+only=scaling | reps_override=-1 | B_override=399 | suite_id=-1 | n_val=-1 | g1_cell=-1
+========================================================================
+[Scaling] n=1600 (R=10, B=399) done.
+[Scaling] n=3200 (R=10, B=399) done.
+[Scaling] n=6400 (R=10, B=399) done.
+[Scaling] n=12800 (R=10, B=399) done.
+[Scaling] n=25000 (R=10, B=399) done.
+Total wall time: 28.0 s.
