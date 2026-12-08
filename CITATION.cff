@@ -32,7 +32,9 @@ preferred-citation:
   title: "Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Environmental Fields"
   journal: "arXiv preprint"
   year: 2026
-  notes: "arXiv:[ARXIV_ID]"
+  doi: "10.48550/arXiv.2612.11689"
+  url: "https://arxiv.org/abs/2612.11689"
+  notes: "arXiv:2612.11689 [stat.ME]"
 references:
   - type: software
     authors:

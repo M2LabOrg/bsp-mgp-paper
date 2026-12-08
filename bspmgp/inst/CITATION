@@ -10,8 +10,8 @@ bibentry(
   title   = "Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Environmental Fields",
   journal = "arXiv preprint",
   year    = year,
-  doi     = "10.48550/arXiv.[ARXIV_ID]",
-  note    = "arXiv:[ARXIV_ID]"
+  doi     = "10.48550/arXiv.2612.11689",
+  note    = "arXiv:2612.11689"
 )
 
 bibentry(

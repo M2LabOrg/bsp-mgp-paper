@@ -1,9 +1,16 @@
 # Spatial-Block Bagged Predictive Posteriors for Non-Gaussian Environmental Fields
 
+<p>
+  <a href="https://arxiv.org/abs/2612.11689"><img alt="arXiv 2612.11689" src="https://img.shields.io/badge/arXiv-2612.11689-b31b1b.svg"></a>
+  <a href="https://doi.org/10.5281/zenodo.24948044"><img alt="DOI 10.5281/zenodo.24948044" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24948044.svg"></a>
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue.svg"></a>
+</p>
+
 Paper, code and results for
 
 > Mesquita, M. d. S. (2026). *Spatial-Block Bagged Predictive Posteriors for Non-Gaussian
-> Environmental Fields.* arXiv preprint.
+> Environmental Fields.* arXiv preprint arXiv:2612.11689 [stat.ME].
+> https://doi.org/10.48550/arXiv.2612.11689
 
 The method is called **SB-BPP**. Its R package is called **`bspmgp`**, from the method's
 earlier working name (Bagged Spatial-Partition Martingale Posteriors). The package is
@@ -90,8 +97,8 @@ apply to those values.
 
 ## Citation
 
-See `CITATION.cff`. Please cite the paper; the R package has its own record in
-[M2LabOrg/bspmgp](https://github.com/M2LabOrg/bspmgp).
+See `CITATION.cff`. Please cite the paper ([arXiv:2612.11689](https://arxiv.org/abs/2612.11689)); the R package has its own record in
+[M2LabOrg/bspmgp](https://github.com/M2LabOrg/bspmgp) ([doi:10.5281/zenodo.24948044](https://doi.org/10.5281/zenodo.24948044)).
 
 ## Licence
 
